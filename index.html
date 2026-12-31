@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="AURA" />
@@ -10,32 +10,36 @@
   <meta name="theme-color" content="#09090B" id="metaThemeColor" />
   <title>AURA — Study Timer</title>
 
-  <!-- Inline App Icon & Manifest (100% Offline) -->
+  <!-- Inline App Icon & Linked Web App Manifest (100% Offline) -->
   <link
     rel="icon"
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2309090B'/%3E%3Ccircle cx='256' cy='256' r='132' fill='none' stroke='%23F4F4F5' stroke-width='14'/%3E%3Ccircle cx='256' cy='256' r='18' fill='%23F59E0B'/%3E%3C/svg%3E"
   />
   <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
-  <link id="manifestLink" rel="manifest" href="" />
+  <link rel="manifest" href="./manifest.json" />
 
   <style>
     /* =========================================================================
-       1. DESIGN TOKENS — LIGHT & DARK MODE (ZERO EXTERNAL DEPENDENCIES)
+       1. DESIGN TOKENS — MOBILE-FIRST LIGHT & DARK MODE (100% OFFLINE)
        ========================================================================= */
     :root {
       --bg: #FAFAFA;
       --bg-elevated: #FFFFFF;
       --bg-subtle: #F2F2F4;
+      --bg-nav: rgba(250, 250, 250, 0.88);
       --border: #E4E4E7;
       --border-strong: #D4D4D8;
       --text: #111113;
       --text-muted: #52525B;
-      --text-faint: #8E8E98;
+      --text-faint: #71717A;
       --primary: #111113;
       --primary-text: #FAFAFA;
       --accent: #D97706;
       --accent-soft: rgba(217, 119, 6, 0.12);
+      --subject-color: #F59E0B;
+      --dial-tick-off: rgba(17, 17, 19, 0.12);
+      --dial-ring-bg: rgba(255, 255, 255, 0.55);
       --danger: #DC2626;
       --danger-soft: rgba(220, 38, 38, 0.1);
       --success: #059669;
@@ -48,6 +52,7 @@
       --radius-md: 16px;
       --radius-lg: 22px;
       --radius-pill: 999px;
+      --bottom-nav-h: 64px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     }
@@ -56,15 +61,18 @@
       --bg: #09090B;
       --bg-elevated: #111114;
       --bg-subtle: #18181C;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
+      --bg-nav: rgba(9, 9, 11, 0.88);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
       --text: #F4F4F5;
       --text-muted: #A1A1AA;
-      --text-faint: #686872;
+      --text-faint: #767682;
       --primary: #F4F4F5;
       --primary-text: #09090B;
       --accent: #F59E0B;
       --accent-soft: rgba(245, 158, 11, 0.14);
+      --dial-tick-off: rgba(255, 255, 255, 0.13);
+      --dial-ring-bg: rgba(17, 17, 20, 0.45);
       --danger: #F87171;
       --danger-soft: rgba(248, 113, 113, 0.14);
       --success: #34D399;
@@ -75,11 +83,16 @@
     }
 
     /* =========================================================================
-       2. RESET & BASE LAYOUT
+       2. RESET, ACCESSIBLE FOCUS & REDUCED MOTION
        ========================================================================= */
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--subject-color);
+      outline-offset: 2px;
     }
 
     html, body {
@@ -92,11 +105,10 @@
       line-height: 1.5;
       overflow-x: hidden;
       overscroll-behavior-y: none;
-      touch-action: manipulation;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* Subtle Ambient Background Orbs */
+    /* Ambient Background Orbs */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -125,70 +137,71 @@
     }
 
     .ambient-orb-1 {
-      width: 58vw;
-      height: 58vw;
-      max-width: 680px;
-      max-height: 680px;
-      top: -18%;
-      left: -12%;
+      width: 68vw;
+      height: 68vw;
+      max-width: 620px;
+      max-height: 620px;
+      top: -16%;
+      left: -14%;
       background: radial-gradient(circle, var(--ambient-1) 0%, transparent 70%);
       animation: ambientBreatheA 14s ease-in-out infinite;
     }
 
     .ambient-orb-2 {
-      width: 54vw;
-      height: 54vw;
-      max-width: 620px;
-      max-height: 620px;
-      bottom: -20%;
-      right: -12%;
+      width: 64vw;
+      height: 64vw;
+      max-width: 580px;
+      max-height: 580px;
+      bottom: -16%;
+      right: -14%;
       background: radial-gradient(circle, var(--ambient-2) 0%, transparent 70%);
       animation: ambientBreatheB 17s ease-in-out infinite;
     }
 
-    /* Visual Alert Pulse on Session End */
     @keyframes sessionAlertFlash {
       0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
-      50% { box-shadow: inset 0 0 0 6px var(--accent); }
+      50% { box-shadow: inset 0 0 0 6px var(--subject-color); }
     }
 
     body.alert-flash {
-      animation: sessionAlertFlash 0.9s ease-in-out 3;
+      animation: sessionAlertFlash 0.85s ease-in-out 3;
     }
 
     .app-shell {
       position: relative;
       z-index: 1;
-      max-width: 880px;
+      width: 100%;
+      max-width: 560px;
       min-height: 100dvh;
       margin: 0 auto;
-      padding: max(1rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
+      padding: max(0.75rem, env(safe-area-inset-top)) 1rem calc(var(--bottom-nav-h) + 1.25rem + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
     }
 
     @media (min-width: 640px) {
       .app-shell {
+        max-width: 680px;
         padding-left: 1.5rem;
         padding-right: 1.5rem;
       }
     }
 
     /* =========================================================================
-       3. HEADER & NAVIGATION
+       3. COMPACT TOP BAR & BOTTOM NAVIGATION BAR
        ========================================================================= */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.5rem 0 1rem;
+      gap: 0.5rem;
+      padding: 0.25rem 0 0.5rem;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.5rem;
       font-size: 0.8rem;
       font-weight: 600;
       letter-spacing: 0.24em;
@@ -205,35 +218,8 @@
     }
 
     .status-dot.running {
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-    }
-
-    .nav-tabs {
-      display: inline-flex;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-pill);
-      padding: 3px;
-    }
-
-    .nav-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 500;
-      padding: 0.42rem 0.95rem;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .nav-tab.active {
-      background: var(--bg-elevated);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      background: var(--subject-color);
+      box-shadow: 0 0 10px var(--subject-color);
     }
 
     .header-actions {
@@ -247,9 +233,9 @@
       align-items: center;
       justify-content: center;
       gap: 0.35rem;
-      min-width: 38px;
-      min-height: 38px;
-      padding: 0 0.65rem;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0 0.7rem;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       background: var(--bg-elevated);
@@ -258,7 +244,7 @@
       font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
     }
 
     .icon-btn:hover {
@@ -267,8 +253,8 @@
     }
 
     .icon-btn svg {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       flex-shrink: 0;
     }
 
@@ -276,20 +262,95 @@
       display: none;
     }
 
-    @media (min-width: 520px) {
+    @media (min-width: 480px) {
       .hide-xs {
         display: inline;
       }
     }
 
+    /* Fixed Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--bg-nav);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 0.35rem 0.75rem calc(0.35rem + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.35rem;
+    }
+
+    .bottom-tab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.18rem;
+      min-height: 50px;
+      padding: 0.35rem 0.5rem;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-faint);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .bottom-tab svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .bottom-tab.active {
+      color: var(--text);
+      background: var(--bg-subtle);
+      font-weight: 600;
+    }
+
+    .bottom-tab.active svg {
+      color: var(--subject-color);
+    }
+
+    .tab-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 22px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #09090B;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+    }
+
     /* =========================================================================
-       4. SHARED COMPONENTS (BUTTONS, INPUTS, CARDS)
+       4. SHARED COMPONENTS
        ========================================================================= */
     .card {
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 1.25rem;
+      padding: 1.15rem;
       box-shadow: var(--shadow);
     }
 
@@ -299,7 +360,7 @@
       justify-content: center;
       gap: 0.45rem;
       min-height: 44px;
-      padding: 0.65rem 1.35rem;
+      padding: 0.62rem 1.35rem;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       background: var(--bg-elevated);
@@ -308,7 +369,7 @@
       font-size: 0.875rem;
       font-weight: 500;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
     }
 
     .btn:active {
@@ -319,11 +380,11 @@
       background: var(--primary);
       color: var(--primary-text);
       border-color: transparent;
-      min-width: 136px;
+      min-width: 132px;
     }
 
     .btn-primary:hover {
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .btn-subtle {
@@ -349,9 +410,32 @@
     }
 
     .btn-sm {
-      min-height: 34px;
-      padding: 0.35rem 0.85rem;
+      min-height: 36px;
+      padding: 0.38rem 0.9rem;
       font-size: 0.78rem;
+      min-width: auto;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      min-height: 32px;
+      padding: 0.25rem 0.6rem;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .link-btn:hover {
+      color: var(--text);
+      background: var(--bg-subtle);
     }
 
     .input {
@@ -364,20 +448,26 @@
       color: var(--text);
       font-family: inherit;
       font-size: 0.875rem;
-      outline: none;
       transition: border-color 0.18s ease;
     }
 
     .input:focus {
-      border-color: var(--text-muted);
+      border-color: var(--subject-color);
     }
 
     .hidden {
       display: none !important;
     }
 
+    .subject-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
     /* =========================================================================
-       5. FOCUS VIEW (TIMER, MODES, SUBJECTS, TASK, DISTRACTED)
+       5. FOCUS VIEW — MOBILE-FIRST WATCH DIAL & COMPACT CONTROLS
        ========================================================================= */
     .focus-view {
       flex: 1;
@@ -385,81 +475,24 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0.75rem 0 1.5rem;
-      gap: 1.5rem;
+      gap: 1rem;
+      padding: 0.25rem 0 0.75rem;
     }
 
-    /* Mode Selector Row */
-    .mode-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: var(--radius-pill);
-    }
-
-    .mode-pill {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 500;
-      padding: 0.42rem 0.85rem;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .mode-pill.active {
-      background: var(--bg-elevated);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-    }
-
-    /* Custom Duration Inputs */
-    .custom-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .custom-field {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .custom-field input {
-      width: 66px;
-      min-height: 34px;
-      text-align: center;
-      font-family: var(--font-mono);
-    }
-
-    /* Long Break Suggestion Banner */
+    /* Banners (Long break / Due revisions) */
     .banner {
       width: 100%;
-      max-width: 540px;
       background: var(--accent-soft);
       border: 1px solid rgba(245, 158, 11, 0.28);
       border-radius: var(--radius-md);
-      padding: 0.85rem 1rem;
+      padding: 0.75rem 0.9rem;
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
+      gap: 0.5rem;
     }
 
     .banner-text {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--text);
       font-weight: 500;
     }
@@ -470,151 +503,268 @@
       gap: 0.45rem;
     }
 
-    /* Subject Tags + Task Input */
-    .context-block {
+    /* Two Compact Selectors (Subject + Mode) */
+    .selectors-row {
       width: 100%;
-      max-width: 540px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.75rem;
+      max-width: 358px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 0.5rem;
     }
 
-    .subject-strip {
-      width: 100%;
+    .select-wrap {
+      position: relative;
       display: flex;
       align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.45rem;
     }
 
-    .subject-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.4rem 0.8rem;
+    .select-dot {
+      position: absolute;
+      left: 0.8rem;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--subject-color);
+      pointer-events: none;
+    }
+
+    .compact-select {
+      width: 100%;
+      min-height: 42px;
+      padding: 0.45rem 2rem 0.45rem 0.9rem;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       background: var(--bg-elevated);
-      color: var(--text-muted);
+      color: var(--text);
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 500;
+      appearance: none;
+      -webkit-appearance: none;
       cursor: pointer;
-      transition: all 0.18s ease;
+      text-overflow: ellipsis;
+      transition: border-color 0.18s ease;
     }
 
-    .subject-pill.active {
-      border-color: var(--text);
-      color: var(--text);
+    .compact-select.has-dot {
+      padding-left: 1.75rem;
+    }
+
+    .compact-select:hover {
+      border-color: var(--border-strong);
+    }
+
+    .compact-select:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
       background: var(--bg-subtle);
     }
 
-    .subject-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      flex-shrink: 0;
+    .select-chevron {
+      position: absolute;
+      right: 0.75rem;
+      width: 14px;
+      height: 14px;
+      color: var(--text-faint);
+      pointer-events: none;
     }
 
-    .add-subject-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .add-subject-inline input {
-      width: 128px;
-      min-height: 32px;
-      padding: 0.25rem 0.65rem;
-      font-size: 0.78rem;
-      border-radius: var(--radius-pill);
-    }
-
-    .task-input-wrap {
+    /* Inline New Subject & Custom Duration Rows */
+    .inline-drawer {
       width: 100%;
-      max-width: 400px;
-    }
-
-    .task-input {
-      text-align: center;
-      border-radius: var(--radius-pill);
-      background: transparent;
+      max-width: 358px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
       border: 1px solid var(--border);
     }
 
-    /* Main Timer Display */
-    .timer-stage {
+    .custom-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .custom-field input {
+      width: 62px;
+      min-height: 34px;
+      padding: 0.25rem;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    /* Optional Task Link & Expanded Field */
+    .task-row {
+      width: 100%;
+      max-width: 358px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+    }
+
+    .task-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      max-width: 100%;
+      padding: 0.28rem 0.55rem 0.28rem 0.85rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .task-chip-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+      cursor: pointer;
+    }
+
+    .task-editor {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .task-editor .input {
+      min-height: 36px;
+      border-radius: var(--radius-pill);
+      padding: 0.35rem 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    /* WATCH DIAL TIMER (FOCAL POINT) */
+    .dial-stage {
+      position: relative;
+      width: min(78vw, 296px);
+      height: min(78vw, 296px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      margin: 0.15rem 0;
+    }
+
+    @media (min-width: 480px) {
+      .dial-stage {
+        width: 316px;
+        height: 316px;
+      }
+    }
+
+    .watch-dial-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .dial-bg-circle {
+      fill: var(--dial-ring-bg);
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+
+    .dial-tick {
+      stroke-linecap: round;
+      transition: stroke 0.25s ease, opacity 0.25s ease;
+    }
+
+    .dial-tick.lit {
+      stroke: var(--subject-color);
+      opacity: 1;
+    }
+
+    .dial-tick.out {
+      stroke: var(--dial-tick-off);
+      opacity: 0.55;
+    }
+
+    .dial-center {
+      position: relative;
+      z-index: 1;
+      width: 72%;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       text-align: center;
-      user-select: none;
-      width: 100%;
+      gap: 0.35rem;
     }
 
     .phase-row {
       display: inline-flex;
       align-items: center;
-      gap: 0.6rem;
-      font-size: 0.75rem;
+      gap: 0.5rem;
+      font-size: 0.7rem;
       font-weight: 600;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--text-muted);
-      margin-bottom: 0.6rem;
     }
 
     .round-dots {
       display: inline-flex;
-      gap: 5px;
+      gap: 4px;
     }
 
     .round-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       border: 1.5px solid var(--border-strong);
     }
 
     .round-dot.filled {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--subject-color);
+      border-color: var(--subject-color);
     }
 
     .timer-digits {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: clamp(3.6rem, 15vw, 7.2rem);
+      font-size: clamp(2.7rem, 12vw, 3.85rem);
       font-weight: 300;
-      line-height: 1;
+      line-height: 1.05;
       letter-spacing: -0.03em;
       color: var(--text);
     }
 
-    .timer-meta {
-      margin-top: 0.75rem;
-      font-size: 0.8rem;
-      color: var(--text-faint);
-      min-height: 1.25rem;
+    .timer-digits.is-long {
+      font-size: clamp(2.05rem, 8.8vw, 2.85rem);
     }
 
-    /* Controls */
+    .timer-meta {
+      font-size: 0.76rem;
+      color: var(--text-faint);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-height: 1.15rem;
+    }
+
+    /* Controls below dial */
     .controls-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 0.65rem;
-    }
-
-    .secondary-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.55rem;
+      gap: 0.6rem;
+      width: 100%;
     }
 
     .distracted-btn {
@@ -622,7 +772,7 @@
       align-items: center;
       gap: 0.45rem;
       min-height: 38px;
-      padding: 0.4rem 0.95rem;
+      padding: 0.38rem 0.95rem;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       background: var(--bg-elevated);
@@ -631,11 +781,11 @@
       font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
     }
 
     .distracted-btn:hover {
-      border-color: var(--accent);
+      border-color: var(--subject-color);
       color: var(--text);
     }
 
@@ -645,69 +795,37 @@
 
     .count-badge {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 0.08rem 0.45rem;
       border-radius: var(--radius-pill);
       background: var(--bg-subtle);
       color: var(--text);
     }
 
-    .status-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      margin-top: 0.25rem;
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.28rem 0.7rem;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .chip-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--text-faint);
-    }
-
-    .chip-dot.on {
-      background: var(--success);
-    }
-
     /* =========================================================================
-       6. INSIGHTS VIEW (STREAK, PLANNED VS ACTUAL, WEEKLY CHART, LOGS, CSV)
+       6. INSIGHTS & PLAN VIEWS + HELPFUL EMPTY STATES
        ========================================================================= */
     .insights-view {
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
-      padding: 0.5rem 0 2rem;
+      gap: 1rem;
+      padding: 0.25rem 0 1rem;
     }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(1, 1fr);
-      gap: 0.85rem;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
     }
 
-    @media (min-width: 640px) {
+    @media (min-width: 560px) {
       .kpi-grid {
         grid-template-columns: repeat(3, 1fr);
       }
     }
 
     .kpi-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -716,24 +834,94 @@
 
     .kpi-value {
       font-family: var(--font-mono);
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       font-weight: 400;
-      margin-top: 0.45rem;
+      margin-top: 0.35rem;
       color: var(--text);
     }
 
     .kpi-sub {
       font-size: 0.78rem;
       color: var(--text-muted);
-      margin-top: 0.2rem;
+      margin-top: 0.15rem;
+    }
+
+    .delta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.14rem 0.5rem;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-top: 0.35rem;
+    }
+
+    .delta-pill.up {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .delta-pill.down {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .delta-pill.flat {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    /* Empty State Box */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.55rem;
+      padding: 1.5rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .empty-state-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .empty-state-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .empty-state-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+      max-width: 320px;
     }
 
     .section-header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 0.75rem;
-      margin-bottom: 1rem;
+      margin-bottom: 0.9rem;
       flex-wrap: wrap;
     }
 
@@ -749,17 +937,17 @@
       margin: 0.15rem 0 0;
     }
 
-    /* Daily Planned vs Actual Rows */
+    /* Daily Planned vs Actual */
     .plan-list {
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
+      gap: 0.85rem;
     }
 
     .plan-row {
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.35rem;
     }
 
     .plan-row-top {
@@ -768,6 +956,7 @@
       justify-content: space-between;
       gap: 0.5rem;
       font-size: 0.82rem;
+      flex-wrap: wrap;
     }
 
     .plan-subject {
@@ -780,16 +969,16 @@
     .plan-controls {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
     .plan-input {
-      width: 58px;
-      min-height: 28px;
-      padding: 0.15rem 0.35rem;
+      width: 56px;
+      min-height: 30px;
+      padding: 0.15rem 0.3rem;
       text-align: center;
       font-family: var(--font-mono);
       font-size: 0.78rem;
@@ -809,20 +998,20 @@
       transition: width 0.35s ease;
     }
 
-    /* Weekly Stacked Bar Chart */
+    /* Weekly Chart */
     .chart-wrap {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 0.85rem;
     }
 
     .chart-bars {
-      height: 190px;
+      height: 175px;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 0.5rem;
-      padding-top: 1.5rem;
+      gap: 0.4rem;
+      padding-top: 1.25rem;
       border-bottom: 1px solid var(--border);
     }
 
@@ -833,24 +1022,23 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      gap: 0.45rem;
-      position: relative;
+      gap: 0.4rem;
     }
 
     .chart-col-total {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--text-muted);
     }
 
     .chart-stack {
       width: 100%;
-      max-width: 40px;
+      max-width: 34px;
       flex: 1;
       display: flex;
       flex-direction: column-reverse;
       justify-content: flex-start;
-      border-radius: 8px 8px 0 0;
+      border-radius: 7px 7px 0 0;
       overflow: hidden;
     }
 
@@ -861,9 +1049,9 @@
     }
 
     .chart-day {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      padding-bottom: 0.35rem;
+      padding-bottom: 0.3rem;
     }
 
     .chart-day.today {
@@ -874,8 +1062,8 @@
     .chart-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
-      font-size: 0.76rem;
+      gap: 0.65rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
     }
 
@@ -885,21 +1073,19 @@
       gap: 0.35rem;
     }
 
-    /* Recent Sessions Table / List */
+    /* Session Log */
     .session-list {
       display: flex;
       flex-direction: column;
       gap: 0.6rem;
-      max-height: 340px;
-      overflow-y: auto;
     }
 
     .session-item {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.75rem 0.9rem;
+      gap: 0.65rem;
+      padding: 0.75rem 0.85rem;
       border-radius: var(--radius-md);
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -932,13 +1118,13 @@
       color: var(--text-faint);
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
+      gap: 0.55rem;
     }
 
     .session-right {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.4rem;
       flex-shrink: 0;
     }
 
@@ -953,386 +1139,57 @@
       background: transparent;
       color: var(--text-faint);
       cursor: pointer;
-      padding: 4px;
+      min-width: 28px;
+      min-height: 28px;
       border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .del-btn:hover {
       color: var(--danger);
     }
 
-    /* =========================================================================
-       7. FULL-SCREEN FOCUS MODE OVERLAY
-       ========================================================================= */
-    .fullscreen-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: var(--bg);
+    /* Plan View Forms (Hidden Behind Buttons) & Cards */
+    .collapsible-form {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: max(2rem, env(safe-area-inset-top)) 1.5rem max(2rem, env(safe-area-inset-bottom));
-      user-select: none;
-    }
-
-    .fs-top {
-      width: 100%;
-      max-width: 680px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .fs-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 1rem;
-    }
-
-    .fs-timer {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: clamp(4rem, 18vw, 9rem);
-      font-weight: 300;
-      line-height: 1;
-      letter-spacing: -0.03em;
-    }
-
-    .fs-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-    }
-
-    /* =========================================================================
-       8. MODALS & TOAST
-       ========================================================================= */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 70;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin: 0;
-    }
-
-    .modal-sub {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin: 0.2rem 0 0;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 0.4rem;
-    }
-
-    .rating-row {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.45rem;
-    }
-
-    .rating-btn {
-      min-height: 44px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
+      gap: 0.65rem;
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+      border-radius: var(--radius-md);
       background: var(--bg-subtle);
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      border: 1px solid var(--border);
     }
 
-    .rating-btn.selected {
-      background: var(--primary);
-      color: var(--primary-text);
-      border-color: transparent;
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
     }
 
-    .modal-actions {
+    .form-actions {
       display: flex;
       justify-content: flex-end;
-      gap: 0.6rem;
-      margin-top: 0.25rem;
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: max(1.25rem, env(safe-area-inset-bottom));
-      transform: translate(-50%, 14px);
-      z-index: 80;
-      background: var(--primary);
-      color: var(--primary-text);
-      padding: 0.6rem 1.1rem;
-      border-radius: var(--radius-pill);
-      font-size: 0.8rem;
-      font-weight: 500;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      white-space: nowrap;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    /* =========================================================================
-       9. V2 ADDITIONS: AMBIENT ENGINE, OLED LOCK, EXAMS, REVISIONS, COMPARISONS
-       ========================================================================= */
-    .topbar {
-      flex-wrap: wrap;
-    }
-
-    .nav-tab {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .tab-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 17px;
-      height: 17px;
-      padding: 0 5px;
-      border-radius: var(--radius-pill);
-      background: var(--accent);
-      color: #09090B;
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      font-weight: 700;
-    }
-
-    /* Clickable Status Chip */
-    .chip-btn {
-      font-family: inherit;
-      cursor: pointer;
-      transition: border-color 0.18s ease, color 0.18s ease;
-    }
-
-    .chip-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    /* Comparison Delta Badges */
-    .delta-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.14rem 0.5rem;
-      border-radius: var(--radius-pill);
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 600;
-      margin-top: 0.35rem;
-    }
-
-    .delta-pill.up {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .delta-pill.down {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    .delta-pill.flat {
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-    }
-
-    /* Ambient Swatches & Range Slider */
-    .swatch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 0.5rem;
-    }
-
-    .swatch-btn {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.55rem 0.7rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .swatch-btn.active {
-      border-color: var(--text);
-      color: var(--text);
-      background: var(--bg-elevated);
-    }
-
-    .swatch-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-
-    .range-input {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    /* OLED Always-On Lock Mode */
-    .fullscreen-overlay.oled-mode {
-      background: #000000;
-      color: #E4E4E7;
-    }
-
-    .fullscreen-overlay.oled-mode .fs-top {
-      color: rgba(228, 228, 231, 0.42);
-    }
-
-    .fullscreen-overlay.oled-mode .fs-timer {
-      color: rgba(244, 244, 245, 0.84);
-      text-shadow: 0 0 36px var(--ambient-1);
-    }
-
-    @keyframes oledPixelShift {
-      0%, 100% { transform: translate(0px, 0px); }
-      25% { transform: translate(6px, -4px); }
-      50% { transform: translate(-5px, 6px); }
-      75% { transform: translate(-6px, -5px); }
-    }
-
-    .fullscreen-overlay.oled-mode .fs-center {
-      animation: oledPixelShift 60s ease-in-out infinite;
-    }
-
-    .oled-glow-ring {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      background: radial-gradient(circle at 50% 50%, var(--ambient-1) 0%, transparent 62%);
-    }
-
-    .fullscreen-overlay.oled-mode .oled-glow-ring {
-      opacity: 0.45;
-      animation: ambientBreatheA 12s ease-in-out infinite;
-    }
-
-    /* Hold to Unlock Button */
-    .hold-unlock-btn {
-      position: relative;
-      overflow: hidden;
-      min-width: 196px;
-      min-height: 46px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.05);
-      color: rgba(244, 244, 245, 0.72);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      user-select: none;
-      touch-action: none;
-    }
-
-    .hold-unlock-fill {
-      position: absolute;
-      inset: 0;
-      width: 0%;
-      background: rgba(245, 158, 11, 0.32);
-      pointer-events: none;
-    }
-
-    .hold-unlock-label {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Plan View: Exam Countdown & Spaced Revision */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.6rem;
-      margin-bottom: 1rem;
-    }
-
-    @media (min-width: 600px) {
-      .form-grid.exam-grid {
-        grid-template-columns: 1.4fr 1fr 1fr 0.75fr auto;
-        align-items: end;
-      }
-
-      .form-grid.rev-grid {
-        grid-template-columns: 1.6fr 1fr auto;
-        align-items: end;
-      }
+      margin-top: 0.15rem;
     }
 
     .item-list {
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 0.7rem;
     }
 
     .plan-card-item {
-      padding: 0.9rem 1rem;
+      padding: 0.85rem 0.95rem;
       border-radius: var(--radius-md);
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
+      gap: 0.5rem;
     }
 
     .plan-card-item.due-highlight {
@@ -1344,24 +1201,24 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
     .item-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
 
     .item-metrics {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem 1rem;
-      font-size: 0.78rem;
+      gap: 0.4rem 0.85rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
@@ -1401,6 +1258,444 @@
       font-weight: 700;
     }
 
+    /* =========================================================================
+       7. FULL-SCREEN FOCUS & OLED LOCK OVERLAY
+       ========================================================================= */
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+      user-select: none;
+    }
+
+    .fs-top {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .fs-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.1rem;
+    }
+
+    .fs-dial-stage {
+      position: relative;
+      width: min(82vw, 330px);
+      height: min(82vw, 330px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fs-timer {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2.8rem, 13vw, 4.3rem);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .fs-timer.is-long {
+      font-size: clamp(2.1rem, 9.5vw, 3.1rem);
+    }
+
+    .fs-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+    }
+
+    .fullscreen-overlay.oled-mode {
+      background: #000000;
+      color: #E4E4E7;
+    }
+
+    .fullscreen-overlay.oled-mode .fs-top {
+      color: rgba(228, 228, 231, 0.42);
+    }
+
+    .fullscreen-overlay.oled-mode .dial-bg-circle {
+      fill: transparent;
+      stroke: rgba(255, 255, 255, 0.06);
+    }
+
+    .fullscreen-overlay.oled-mode .fs-timer {
+      color: rgba(244, 244, 245, 0.86);
+      text-shadow: 0 0 32px var(--ambient-1);
+    }
+
+    @keyframes oledPixelShift {
+      0%, 100% { transform: translate(0px, 0px); }
+      25% { transform: translate(6px, -4px); }
+      50% { transform: translate(-5px, 6px); }
+      75% { transform: translate(-6px, -5px); }
+    }
+
+    .fullscreen-overlay.oled-mode .fs-center {
+      animation: oledPixelShift 60s ease-in-out infinite;
+    }
+
+    .oled-glow-ring {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      background: radial-gradient(circle at 50% 50%, var(--ambient-1) 0%, transparent 62%);
+    }
+
+    .fullscreen-overlay.oled-mode .oled-glow-ring {
+      opacity: 0.45;
+      animation: ambientBreatheA 12s ease-in-out infinite;
+    }
+
+    .hold-unlock-btn {
+      position: relative;
+      overflow: hidden;
+      min-width: 196px;
+      min-height: 46px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(244, 244, 245, 0.78);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .hold-unlock-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: rgba(245, 158, 11, 0.34);
+      pointer-events: none;
+    }
+
+    .hold-unlock-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =========================================================================
+       8. SETTINGS SHEET, MODALS & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .sheet-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    @media (min-width: 560px) {
+      .sheet-backdrop {
+        align-items: center;
+        padding: 1rem;
+      }
+    }
+
+    .sheet-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    @media (min-width: 560px) {
+      .sheet-card {
+        border-radius: var(--radius-lg);
+        padding: 1.35rem;
+      }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--border-strong);
+      margin: 0 auto 0.25rem;
+    }
+
+    @media (min-width: 560px) {
+      .sheet-handle {
+        display: none;
+      }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .settings-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .settings-group-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin: 0;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      min-height: 36px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Accessible Toggle Row */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .setting-label {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .setting-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      width: 44px;
+      height: 26px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .switch-track {
+      width: 44px;
+      height: 26px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .switch-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--subject-color);
+      border-color: var(--subject-color);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(18px);
+      background: #FFFFFF;
+    }
+
+    .switch input:focus-visible + .switch-track {
+      outline: 2px solid var(--subject-color);
+      outline-offset: 2px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 36px;
+      padding: 0.45rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .swatch-btn.active {
+      border-color: var(--text);
+      color: var(--text);
+      background: var(--bg-elevated);
+    }
+
+    .swatch-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--subject-color);
+      cursor: pointer;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal-card.modal-wide {
+      max-width: 500px;
+      max-height: 86dvh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .modal-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0.2rem 0 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .rating-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.45rem;
+    }
+
+    .rating-btn {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .rating-btn.selected {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: transparent;
+    }
+
     .checkbox-row {
       display: flex;
       align-items: center;
@@ -1412,35 +1707,68 @@
     }
 
     .checkbox-row input {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+      accent-color: var(--subject-color);
       cursor: pointer;
     }
 
-    .code-snippet {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.65rem;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      max-height: 110px;
-      overflow: auto;
-      white-space: pre;
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 0.2rem;
     }
 
-    .modal-card.modal-wide {
-      max-width: 520px;
-      max-height: 86dvh;
-      overflow-y: auto;
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--bottom-nav-h) + 0.9rem + env(safe-area-inset-bottom));
+      transform: translate(-50%, 14px);
+      z-index: 80;
+      background: var(--primary);
+      color: var(--primary-text);
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Respect Reduced Motion Preference */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .ambient-orb,
+      .fullscreen-overlay.oled-mode .fs-center,
+      .fullscreen-overlay.oled-mode .oled-glow-ring {
+        animation: none !important;
+      }
+
+      body.alert-flash {
+        animation: none !important;
+        box-shadow: inset 0 0 0 5px var(--subject-color);
+      }
     }
   </style>
 </head>
 <body>
 
-  <!-- Subtle Ambient Background -->
+  <!-- Ambient Background -->
   <div class="ambient-bg" aria-hidden="true">
     <div class="ambient-orb ambient-orb-1"></div>
     <div class="ambient-orb ambient-orb-2"></div>
@@ -1449,72 +1777,35 @@
   <!-- Main Shell -->
   <div class="app-shell">
 
-    <!-- Top Bar -->
+    <!-- Minimal Top Bar -->
     <header class="topbar">
       <div class="brand">
         <span id="statusDot" class="status-dot"></span>
         <span>AURA</span>
       </div>
 
-      <nav class="nav-tabs" aria-label="Main navigation">
-        <button id="tabTimerBtn" type="button" class="nav-tab active">Timer</button>
-        <button id="tabPlanBtn" type="button" class="nav-tab">
-          <span>Plan</span>
-          <span id="planDueBadge" class="tab-badge hidden">0</span>
-        </button>
-        <button id="tabInsightsBtn" type="button" class="nav-tab">Insights</button>
-      </nav>
-
       <div class="header-actions">
-        <button id="ambientBtn" type="button" class="icon-btn" title="Ambient lighting presets" aria-label="Ambient lights">
-          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-10h-1M4.34 11h-1m15.07-6.07-.7.7M6.29 17.71l-.7.7m12.02 0-.7-.7M6.29 6.29l-.7-.7M12 7a5 5 0 100 10 5 5 0 000-10z"></path>
-          </svg>
-        </button>
-
-        <button id="themeToggleBtn" type="button" class="icon-btn" title="Toggle light/dark mode" aria-label="Toggle theme">
-          <svg id="themeIconSun" class="hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
-          </svg>
-          <svg id="themeIconMoon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
-          </svg>
-        </button>
-
-        <button id="enterFullscreenBtn" type="button" class="icon-btn" title="Full-screen focus mode">
-          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <button id="enterFullscreenBtn" type="button" class="icon-btn" aria-label="Enter full-screen focus mode" title="Full-screen focus mode">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"></path>
           </svg>
           <span class="hide-xs">Focus</span>
+        </button>
+
+        <button id="openSettingsBtn" type="button" class="icon-btn" aria-label="Open settings" title="Settings">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span class="hide-xs">Settings</span>
         </button>
       </div>
     </header>
 
     <!-- ===================================================================
-         VIEW 1: TIMER & FOCUS
+         VIEW 1: TIMER & FOCUS (WATCH DIAL FOCAL POINT)
          =================================================================== -->
     <main id="timerView" class="focus-view">
-
-      <!-- Mode Presets -->
-      <div class="mode-bar" role="group" aria-label="Timer mode">
-        <button type="button" class="mode-pill active" data-mode="pomo25">25 / 5</button>
-        <button type="button" class="mode-pill" data-mode="pomo50">50 / 10</button>
-        <button type="button" class="mode-pill" data-mode="custom">Custom</button>
-        <button type="button" class="mode-pill" data-mode="countup">Count-Up</button>
-      </div>
-
-      <!-- Custom Duration Inputs -->
-      <div id="customBar" class="custom-bar hidden">
-        <label class="custom-field">
-          <span>Focus (min)</span>
-          <input id="customFocusInput" type="number" min="1" max="180" value="45" class="input" />
-        </label>
-        <label class="custom-field">
-          <span>Break (min)</span>
-          <input id="customBreakInput" type="number" min="1" max="60" value="10" class="input" />
-        </label>
-      </div>
 
       <!-- Long Break Suggestion Banner (After 4 Rounds) -->
       <div id="longBreakBanner" class="banner hidden" role="status">
@@ -1527,7 +1818,7 @@
         </div>
       </div>
 
-      <!-- Compact Revision Reminder Banner (when items are due today) -->
+      <!-- Compact Revision Reminder Banner -->
       <div id="timerRevisionBanner" class="banner hidden" role="status">
         <div id="timerRevisionText" class="banner-text">You have topics due for spaced revision today.</div>
         <div class="banner-actions">
@@ -1536,31 +1827,85 @@
         </div>
       </div>
 
-      <!-- Subject Tags & Task Name -->
-      <div class="context-block">
-        <div id="subjectStrip" class="subject-strip"></div>
+      <!-- Two Compact Selectors: Subject & Mode -->
+      <div class="selectors-row">
+        <div class="select-wrap">
+          <span id="subjectSelectDot" class="select-dot" aria-hidden="true"></span>
+          <select id="subjectSelect" class="compact-select has-dot" aria-label="Select subject"></select>
+          <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </div>
 
-        <div class="task-input-wrap">
+        <div class="select-wrap">
+          <select id="modeSelect" class="compact-select" aria-label="Select timer mode">
+            <option value="pomo25">25 / 5</option>
+            <option value="pomo50">50 / 10</option>
+            <option value="custom">Custom</option>
+            <option value="countup">Count-Up</option>
+          </select>
+          <svg class="select-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Inline Add Subject Drawer (only shown when "+ Add subject..." is picked) -->
+      <form id="addSubjectForm" class="inline-drawer hidden">
+        <input id="newSubjectInput" type="text" maxlength="24" placeholder="New subject name..." class="input" style="flex:1; min-width:140px; min-height:36px;" aria-label="New subject name" />
+        <button type="submit" class="btn btn-sm btn-primary">Add</button>
+        <button type="button" id="cancelNewSubjectBtn" class="btn btn-sm btn-subtle">Cancel</button>
+      </form>
+
+      <!-- Custom Duration Drawer (only shown in Custom mode) -->
+      <div id="customBar" class="inline-drawer hidden">
+        <label class="custom-field">
+          <span>Focus (m)</span>
+          <input id="customFocusInput" type="number" min="1" max="180" value="45" class="input" />
+        </label>
+        <label class="custom-field">
+          <span>Break (m)</span>
+          <input id="customBreakInput" type="number" min="1" max="60" value="10" class="input" />
+        </label>
+      </div>
+
+      <!-- Optional "Add task" Link / Chip / Input -->
+      <div class="task-row">
+        <button id="addTaskBtn" type="button" class="link-btn">+ Add task</button>
+
+        <div id="taskChipWrap" class="task-chip hidden">
+          <span id="taskChipText" class="task-chip-text" role="button" tabindex="0" title="Edit task"></span>
+          <button id="clearTaskBtn" type="button" class="del-btn" aria-label="Clear task">✕</button>
+        </div>
+
+        <div id="taskEditorWrap" class="task-editor hidden">
           <input
             id="taskNameInput"
             type="text"
             maxlength="80"
-            placeholder="Task name (e.g. Chapter 4 exercises)"
-            class="input task-input"
+            placeholder="What are you working on?"
+            class="input"
             aria-label="Current task name"
           />
+          <button id="doneTaskBtn" type="button" class="btn btn-sm btn-subtle">Done</button>
         </div>
       </div>
 
-      <!-- Large Readable Timer -->
-      <div class="timer-stage">
-        <div class="phase-row">
-          <span id="phaseLabel">Focus</span>
-          <span id="roundDots" class="round-dots" title="Completed focus rounds (4 for long break)"></span>
-        </div>
+      <!-- Watch Dial Timer (60 Ticks in Subject Colour) -->
+      <div class="dial-stage">
+        <svg id="watchDialSvg" class="watch-dial-svg" viewBox="0 0 280 280" aria-hidden="true">
+          <circle class="dial-bg-circle" cx="140" cy="140" r="105"></circle>
+          <g class="dial-ticks-group"></g>
+        </svg>
 
-        <div id="timerDisplay" class="timer-digits">25:00</div>
-        <div id="timerSubtext" class="timer-meta">Ready to begin</div>
+        <div class="dial-center">
+          <div class="phase-row">
+            <span id="phaseLabel">Focus</span>
+            <span id="roundDots" class="round-dots" title="Completed focus rounds (4 for long break)"></span>
+          </div>
+          <div id="timerDisplay" class="timer-digits" aria-live="off">25:00</div>
+          <div id="timerSubtext" class="timer-meta">Ready to focus</div>
+        </div>
       </div>
 
       <!-- Primary Controls -->
@@ -1571,87 +1916,67 @@
         <button id="skipPhaseBtn" type="button" class="btn btn-subtle hidden">Skip Break</button>
       </div>
 
-      <!-- Distracted Counter & Offline/Wake Indicators -->
-      <div class="secondary-row">
-        <button id="distractedBtn" type="button" class="distracted-btn" title="Count an interruption during this session">
-          <span>Distracted</span>
-          <span id="distractedCount" class="count-badge">0</span>
-        </button>
-
-        <button id="soundToggleBtn" type="button" class="distracted-btn" title="Toggle end-of-session sound alert">
-          <span id="soundToggleText">Sound: On</span>
-        </button>
-
-        <button id="keepAliveBtn" type="button" class="distracted-btn" title="Keep timer active & show controls on phone lock screen">
-          <span id="keepAliveDot" class="chip-dot"></span>
-          <span id="keepAliveText">Lock-Screen: Off</span>
-        </button>
-
-        <button id="notifyToggleBtn" type="button" class="distracted-btn" title="Browser alert when session ends in background">
-          <span id="notifyToggleText">Alerts: Off</span>
-        </button>
-      </div>
-
-      <!-- Subtle Status Strip -->
-      <div class="status-strip">
-        <span class="chip">
-          <span id="wakeDot" class="chip-dot"></span>
-          <span id="wakeLabel">Wake Lock: Standby</span>
-        </span>
-        <button id="offlineSetupBtn" type="button" class="chip chip-btn" title="View offline status & GitHub Pages setup">
-          <span id="offlineDot" class="chip-dot on"></span>
-          <span id="offlineChipLabel">Offline Ready · Local Save</span>
-        </button>
-      </div>
+      <!-- Distracted Interruption Counter -->
+      <button id="distractedBtn" type="button" class="distracted-btn" title="Count an interruption during this session">
+        <span>Distracted</span>
+        <span id="distractedCount" class="count-badge">0</span>
+      </button>
     </main>
 
     <!-- ===================================================================
-         VIEW 2: PLAN (EXAM COUNTDOWN & SPACED REVISION 1, 3, 7, 14 DAYS)
+         VIEW 2: PLAN (EXAMS & SPACED REVISION — FORMS HIDDEN BEHIND BUTTONS)
          =================================================================== -->
     <section id="planView" class="insights-view hidden">
 
-      <!-- Exam Countdown with Required Hours/Day -->
+      <!-- Exam Countdown -->
       <div class="card">
         <div class="section-header">
           <div>
             <h2 class="section-title">Exam Countdown</h2>
-            <p class="section-sub">Track days remaining and required study hours per day based on your logged time</p>
+            <p class="section-sub">Days remaining &amp; required study hours per day</p>
           </div>
+          <button id="toggleExamFormBtn" type="button" class="btn btn-sm btn-primary" aria-expanded="false" aria-controls="addExamForm">+ Add Exam</button>
         </div>
 
-        <form id="addExamForm" class="form-grid exam-grid">
+        <form id="addExamForm" class="collapsible-form hidden">
           <div>
             <label for="examNameInput" class="field-label">Exam name</label>
             <input id="examNameInput" type="text" maxlength="60" required placeholder="e.g. Linear Algebra Final" class="input" />
           </div>
-          <div>
-            <label for="examSubjectSelect" class="field-label">Subject</label>
-            <select id="examSubjectSelect" class="input"></select>
+          <div class="form-row-2">
+            <div>
+              <label for="examSubjectSelect" class="field-label">Subject</label>
+              <select id="examSubjectSelect" class="input"></select>
+            </div>
+            <div>
+              <label for="examTargetHoursInput" class="field-label">Target hours</label>
+              <input id="examTargetHoursInput" type="number" min="1" max="500" step="0.5" value="20" required class="input" />
+            </div>
           </div>
           <div>
             <label for="examDateInput" class="field-label">Exam date</label>
             <input id="examDateInput" type="date" required class="input" />
           </div>
-          <div>
-            <label for="examTargetHoursInput" class="field-label">Target hrs</label>
-            <input id="examTargetHoursInput" type="number" min="1" max="500" step="0.5" value="20" required class="input" />
+          <div class="form-actions">
+            <button id="cancelExamFormBtn" type="button" class="btn btn-sm btn-subtle">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-primary">Save Exam</button>
           </div>
-          <button type="submit" class="btn btn-primary" style="min-width: auto; min-height: 40px;">Add Exam</button>
         </form>
 
         <div id="examList" class="item-list"></div>
       </div>
 
-      <!-- Spaced Revision Schedule (1, 3, 7, 14 Days) -->
+      <!-- Spaced Revision Schedule -->
       <div class="card">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Spaced Revision (1 · 3 · 7 · 14 Days)</h2>
-            <p class="section-sub">Topics automatically scheduled after focus sessions, shown when you open the app</p>
+            <h2 class="section-title">Spaced Revision</h2>
+            <p class="section-sub">1 · 3 · 7 · 14 day review checkpoints</p>
           </div>
+          <button id="toggleRevFormBtn" type="button" class="btn btn-sm btn-primary" aria-expanded="false" aria-controls="addRevisionForm">+ Add Topic</button>
         </div>
 
-        <form id="addRevisionForm" class="form-grid rev-grid">
+        <form id="addRevisionForm" class="collapsible-form hidden">
           <div>
             <label for="revTopicInput" class="field-label">Topic to revise</label>
             <input id="revTopicInput" type="text" maxlength="100" required placeholder="e.g. Thermodynamics Laws" class="input" />
@@ -1660,7 +1985,10 @@
             <label for="revSubjectSelect" class="field-label">Subject</label>
             <select id="revSubjectSelect" class="input"></select>
           </div>
-          <button type="submit" class="btn btn-primary" style="min-width: auto; min-height: 40px;">Schedule</button>
+          <div class="form-actions">
+            <button id="cancelRevFormBtn" type="button" class="btn btn-sm btn-subtle">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-primary">Schedule Topic</button>
+          </div>
         </form>
 
         <div id="revisionList" class="item-list"></div>
@@ -1668,12 +1996,29 @@
     </section>
 
     <!-- ===================================================================
-         VIEW 3: INSIGHTS & ANALYTICS
+         VIEW 3: INSIGHTS & ANALYTICS (WITH HELPFUL EMPTY STATES)
          =================================================================== -->
     <section id="insightsView" class="insights-view hidden">
 
+      <!-- Welcoming Empty State (shown instead of all-zero KPIs when no sessions logged yet) -->
+      <div id="insightsEmptyState" class="card hidden">
+        <div class="empty-state">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path stroke-linecap="round" d="M12 7v5l3 2"></path>
+            </svg>
+          </div>
+          <h2 class="empty-state-title">Your study insights start here</h2>
+          <p class="empty-state-text">
+            Complete your first focus session to see daily comparisons, weekly subject charts, focus ratings, and your streak.
+          </p>
+          <button id="emptyStartStudyingBtn" type="button" class="btn btn-sm btn-primary">Start a Focus Session</button>
+        </div>
+      </div>
+
       <!-- Top KPIs with Period Comparisons -->
-      <div class="kpi-grid">
+      <div id="kpiGrid" class="kpi-grid">
         <div class="card">
           <div class="kpi-label">Today vs. Yesterday</div>
           <div id="kpiToday" class="kpi-value">0.0h</div>
@@ -1699,8 +2044,8 @@
       <div class="card">
         <div class="section-header">
           <div>
-            <h2 class="section-title">Daily Planned vs. Actual Hours</h2>
-            <p class="section-sub">Set your daily target hours per subject and track today's progress</p>
+            <h2 class="section-title">Daily Planned vs. Actual</h2>
+            <p class="section-sub">Set daily target hours per subject and track today's progress</p>
           </div>
         </div>
         <div id="plannedActualList" class="plan-list"></div>
@@ -1713,9 +2058,20 @@
             <h2 class="section-title">Weekly Hours by Subject</h2>
             <p class="section-sub">Last 7 days stacked by subject</p>
           </div>
-          <span id="weeklyChartTotal" class="kpi-sub" style="font-family: var(--font-mono);">0.0h total</span>
+          <span id="weeklyChartTotal" class="kpi-sub" style="font-family: var(--font-mono);"></span>
         </div>
-        <div class="chart-wrap">
+
+        <div id="weeklyChartEmpty" class="empty-state hidden">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5m5 5V8m5 8v-3"></path>
+            </svg>
+          </div>
+          <p class="empty-state-title">No study hours in the last 7 days</p>
+          <p class="empty-state-text">Once you finish a session, your daily bars will stack here in each subject's colour.</p>
+        </div>
+
+        <div id="weeklyChartBody" class="chart-wrap">
           <div id="weeklyChartBars" class="chart-bars"></div>
           <div id="weeklyChartLegend" class="chart-legend"></div>
         </div>
@@ -1726,9 +2082,9 @@
         <div class="section-header">
           <div>
             <h2 class="section-title">Session Log</h2>
-            <p class="section-sub">Saved locally on this device</p>
+            <p id="sessionLogSub" class="section-sub">Saved locally on this device</p>
           </div>
-          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
             <button id="exportCsvBtn" type="button" class="btn btn-sm btn-primary">Export CSV</button>
             <button id="clearDataBtn" type="button" class="btn btn-sm btn-subtle">Clear All</button>
           </div>
@@ -1739,9 +2095,40 @@
   </div>
 
   <!-- =====================================================================
+       BOTTOM NAVIGATION BAR
+       ===================================================================== -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <div class="bottom-nav-inner">
+      <button id="tabTimerBtn" type="button" class="bottom-tab active" aria-current="page">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="13" r="8"></circle>
+          <path stroke-linecap="round" d="M12 9v4l2.5 1.5M9 2h6"></path>
+        </svg>
+        <span>Timer</span>
+      </button>
+
+      <button id="tabPlanBtn" type="button" class="bottom-tab">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+          <path stroke-linecap="round" d="M8 2v4m8-4v4M3 10h18"></path>
+        </svg>
+        <span>Plan</span>
+        <span id="planDueBadge" class="tab-badge hidden">0</span>
+      </button>
+
+      <button id="tabInsightsBtn" type="button" class="bottom-tab">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-6m5 6V6m5 10v-3"></path>
+        </svg>
+        <span>Insights</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
        FULL-SCREEN FOCUS & OLED ALWAYS-ON LOCK MODE OVERLAY
        ===================================================================== -->
-  <div id="fullscreenOverlay" class="fullscreen-overlay hidden" role="dialog" aria-label="Full-screen focus mode">
+  <div id="fullscreenOverlay" class="fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-label="Full-screen focus mode">
     <div class="oled-glow-ring" aria-hidden="true"></div>
 
     <div class="fs-top" style="position: relative; z-index: 1;">
@@ -1750,8 +2137,17 @@
     </div>
 
     <div class="fs-center" style="position: relative; z-index: 1;">
-      <div id="fsTaskLabel" style="font-size: 0.95rem; color: var(--text-muted); min-height: 1.4rem;"></div>
-      <div id="fsTimerDisplay" class="fs-timer">25:00</div>
+      <div class="fs-dial-stage">
+        <svg id="fsWatchDialSvg" class="watch-dial-svg" viewBox="0 0 280 280" aria-hidden="true">
+          <circle class="dial-bg-circle" cx="140" cy="140" r="105"></circle>
+          <g class="dial-ticks-group"></g>
+        </svg>
+        <div class="dial-center">
+          <div id="fsTimerDisplay" class="fs-timer">25:00</div>
+          <div id="fsTaskLabel" style="font-size: 0.85rem; color: var(--text-muted); min-height: 1.25rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
+        </div>
+      </div>
+
       <div id="fsNormalControls" class="fs-controls">
         <button id="fsStartPauseBtn" type="button" class="btn btn-primary">Pause</button>
         <button id="fsDistractedBtn" type="button" class="distracted-btn">
@@ -1763,11 +2159,107 @@
 
     <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem;">
       <button id="toggleOledLockBtn" type="button" class="btn btn-sm btn-subtle">OLED Lock Mode</button>
-      <button id="exitFullscreenBtn" type="button" class="btn btn-sm btn-subtle">Exit Full Screen (Esc)</button>
+      <button id="exitFullscreenBtn" type="button" class="btn btn-sm btn-subtle">Exit Full Screen</button>
       <button id="holdUnlockBtn" type="button" class="hold-unlock-btn hidden" aria-label="Hold to unlock OLED mode">
         <span id="holdUnlockFill" class="hold-unlock-fill"></span>
         <span class="hold-unlock-label">Hold to Unlock</span>
       </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       UNIFIED SETTINGS SHEET (THEME, AMBIENT, SOUND, ALERTS, SCREEN-AWAKE)
+       ===================================================================== -->
+  <div id="settingsSheet" class="modal-backdrop sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle">
+    <div class="sheet-card">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="settingsSheetTitle" class="modal-title">Settings</h2>
+        <button id="closeSettingsBtn" type="button" class="btn btn-sm btn-subtle">Done</button>
+      </div>
+
+      <!-- Theme -->
+      <div class="settings-group" style="border-top: none; padding-top: 0;">
+        <h3 class="settings-group-title">Appearance</h3>
+        <div class="segmented" role="group" aria-label="Theme">
+          <button id="themeLightBtn" type="button" class="seg-btn">Light</button>
+          <button id="themeDarkBtn" type="button" class="seg-btn">Dark</button>
+        </div>
+      </div>
+
+      <!-- Ambient Lighting -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">Ambient Lighting</h3>
+        <div id="ambientSwatchGrid" class="swatch-grid"></div>
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
+            <label for="ambientIntensityRange" class="field-label" style="margin: 0;">Glow Intensity</label>
+            <span id="ambientIntensityVal" style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">70%</span>
+          </div>
+          <input id="ambientIntensityRange" type="range" min="0" max="100" value="70" class="range-input" />
+        </div>
+      </div>
+
+      <!-- Sound & Alerts -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">Sound &amp; Alerts</h3>
+
+        <label class="setting-row">
+          <span class="setting-info">
+            <span class="setting-label">End-of-Session Chime</span>
+            <span class="setting-desc">Soft offline tone when focus or break ends</span>
+          </span>
+          <span class="switch">
+            <input id="soundToggleInput" type="checkbox" role="switch" />
+            <span class="switch-track"></span>
+          </span>
+        </label>
+
+        <label class="setting-row">
+          <span class="setting-info">
+            <span class="setting-label">Background Alerts</span>
+            <span id="notifyStatusText" class="setting-desc">Browser notification if you switch tabs</span>
+          </span>
+          <span class="switch">
+            <input id="notifyToggleInput" type="checkbox" role="switch" />
+            <span class="switch-track"></span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Screen-Awake & Lock-Screen -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">Screen-Awake &amp; Offline</h3>
+
+        <label class="setting-row">
+          <span class="setting-info">
+            <span class="setting-label">Keep Screen Awake</span>
+            <span id="wakeStatusText" class="setting-desc">Wake Lock: Standby</span>
+          </span>
+          <span class="switch">
+            <input id="wakeLockToggleInput" type="checkbox" role="switch" />
+            <span class="switch-track"></span>
+          </span>
+        </label>
+
+        <label class="setting-row">
+          <span class="setting-info">
+            <span class="setting-label">Lock-Screen Keep-Alive</span>
+            <span id="keepAliveStatusText" class="setting-desc">Silent audio + lock-screen media controls</span>
+          </span>
+          <span class="switch">
+            <input id="keepAliveToggleInput" type="checkbox" role="switch" />
+            <span class="switch-track"></span>
+          </span>
+        </label>
+
+        <div class="setting-row">
+          <span class="setting-info">
+            <span class="setting-label">Offline App Cache</span>
+            <span id="offlineStatusChip" class="setting-desc">Checking offline cache...</span>
+          </span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1804,39 +2296,13 @@
       </div>
 
       <label class="checkbox-row">
-        <input id="scheduleRevisionCheck" type="checkbox" checked />
+        <input id="scheduleRevisionCheck" type="checkbox" />
         <span>Schedule spaced revision reminders (+1, +3, +7, +14 days)</span>
       </label>
 
       <div class="modal-actions">
         <button id="discardSessionBtn" type="button" class="btn btn-sm btn-subtle">Discard</button>
         <button id="saveReflectionBtn" type="button" class="btn btn-sm btn-primary">Save Session</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       AMBIENT LIGHTING PRESETS MODAL
-       ===================================================================== -->
-  <div id="ambientModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ambientModalTitle">
-    <div class="modal-card">
-      <div>
-        <h3 id="ambientModalTitle" class="modal-title">Ambient Lighting</h3>
-        <p class="modal-sub">Subtle breathing glow designed for calm, focused study</p>
-      </div>
-
-      <div id="ambientSwatchGrid" class="swatch-grid"></div>
-
-      <div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-          <label for="ambientIntensityRange" class="field-label" style="margin: 0;">Glow Intensity</label>
-          <span id="ambientIntensityVal" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">70%</span>
-        </div>
-        <input id="ambientIntensityRange" type="range" min="0" max="100" value="70" class="range-input" />
-      </div>
-
-      <div class="modal-actions">
-        <button id="closeAmbientBtn" type="button" class="btn btn-sm btn-primary">Done</button>
       </div>
     </div>
   </div>
@@ -1860,37 +2326,17 @@
   </div>
 
   <!-- =====================================================================
-       TRUE OFFLINE PHONE SETUP MODAL (FOR GITHUB PAGES)
+       REUSABLE CONFIRMATION DIALOG
        ===================================================================== -->
-  <div id="offlineModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="offlineModalTitle">
-    <div class="modal-card modal-wide">
+  <div id="confirmModal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="modal-card">
       <div>
-        <h3 id="offlineModalTitle" class="modal-title">Offline Phone App Setup</h3>
-        <p id="offlineStatusSummary" class="modal-sub">Checking offline cache status...</p>
+        <h3 id="confirmTitle" class="modal-title">Confirm action</h3>
+        <p id="confirmMessage" class="modal-sub"></p>
       </div>
-
-      <div style="font-size: 0.8rem; color: var(--text-muted);">
-        All timer logic, audio chimes, and storage work 100% offline with zero external dependencies. To launch AURA from your phone's Home Screen even in <strong>Airplane Mode</strong> on GitHub Pages, add these two tiny files beside <code>index.html</code>:
-      </div>
-
-      <div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-          <span class="field-label" style="margin: 0;">1. sw.js (Service Worker)</span>
-          <button id="copySwBtn" type="button" class="btn btn-sm btn-subtle">Copy sw.js</button>
-        </div>
-        <pre id="swCodePreview" class="code-snippet"></pre>
-      </div>
-
-      <div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-          <span class="field-label" style="margin: 0;">2. manifest.json (Home Screen App)</span>
-          <button id="copyManifestBtn" type="button" class="btn btn-sm btn-subtle">Copy manifest.json</button>
-        </div>
-        <pre id="manifestCodePreview" class="code-snippet"></pre>
-      </div>
-
       <div class="modal-actions">
-        <button id="closeOfflineModalBtn" type="button" class="btn btn-sm btn-primary">Close</button>
+        <button id="confirmCancelBtn" type="button" class="btn btn-sm btn-subtle">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="btn btn-sm btn-primary">Confirm</button>
       </div>
     </div>
   </div>
@@ -1913,6 +2359,7 @@
         PLANS: 'aura_v1_daily_plans',
         PREFS: 'aura_v1_prefs',
         ACTIVE: 'aura_v1_active_timer',
+        PENDING_SESSION: 'aura_v1_pending_session',
         EXAMS: 'aura_v2_exams',
         REVISIONS: 'aura_v2_revisions'
       };
@@ -1978,6 +2425,7 @@
           theme: 'dark',
           soundEnabled: true,
           notifyEnabled: false,
+          wakeLockEnabled: true,
           keepAliveEnabled: false,
           ambientPreset: 'amber',
           ambientIntensity: 70,
@@ -2003,14 +2451,14 @@
         fullscreen: false,
         oledLock: false,
         wakeLock: null,
+        audioCtx: null,
         keepAliveAudio: null,
         appIconDataUrl: '',
-        swStatus: 'Not registered',
+        swRegistration: null,
+        swStatus: 'Checking...',
         rafId: null,
         bgIntervalId: null,
-        mediaSyncCounter: 0,
-        clearConfirmPending: false,
-        clearConfirmTimer: null
+        mediaSyncCounter: 0
       };
 
       // --- DOM Cache ---
@@ -2020,21 +2468,14 @@
         tabPlanBtn: document.getElementById('tabPlanBtn'),
         planDueBadge: document.getElementById('planDueBadge'),
         tabInsightsBtn: document.getElementById('tabInsightsBtn'),
-        ambientBtn: document.getElementById('ambientBtn'),
-        themeToggleBtn: document.getElementById('themeToggleBtn'),
-        themeIconSun: document.getElementById('themeIconSun'),
-        themeIconMoon: document.getElementById('themeIconMoon'),
-        metaThemeColor: document.getElementById('metaThemeColor'),
         enterFullscreenBtn: document.getElementById('enterFullscreenBtn'),
+        openSettingsBtn: document.getElementById('openSettingsBtn'),
+        metaThemeColor: document.getElementById('metaThemeColor'),
 
         timerView: document.getElementById('timerView'),
         planView: document.getElementById('planView'),
         insightsView: document.getElementById('insightsView'),
 
-        modePills: document.querySelectorAll('.mode-pill'),
-        customBar: document.getElementById('customBar'),
-        customFocusInput: document.getElementById('customFocusInput'),
-        customBreakInput: document.getElementById('customBreakInput'),
         longBreakBanner: document.getElementById('longBreakBanner'),
         dismissLongBreakBtn: document.getElementById('dismissLongBreakBtn'),
         timerRevisionBanner: document.getElementById('timerRevisionBanner'),
@@ -2042,9 +2483,27 @@
         openRevisionModalBtn: document.getElementById('openRevisionModalBtn'),
         goToPlanBtn: document.getElementById('goToPlanBtn'),
 
-        subjectStrip: document.getElementById('subjectStrip'),
-        taskNameInput: document.getElementById('taskNameInput'),
+        // Compact selectors & optional task
+        subjectSelectDot: document.getElementById('subjectSelectDot'),
+        subjectSelect: document.getElementById('subjectSelect'),
+        modeSelect: document.getElementById('modeSelect'),
+        addSubjectForm: document.getElementById('addSubjectForm'),
+        newSubjectInput: document.getElementById('newSubjectInput'),
+        cancelNewSubjectBtn: document.getElementById('cancelNewSubjectBtn'),
+        customBar: document.getElementById('customBar'),
+        customFocusInput: document.getElementById('customFocusInput'),
+        customBreakInput: document.getElementById('customBreakInput'),
 
+        addTaskBtn: document.getElementById('addTaskBtn'),
+        taskChipWrap: document.getElementById('taskChipWrap'),
+        taskChipText: document.getElementById('taskChipText'),
+        clearTaskBtn: document.getElementById('clearTaskBtn'),
+        taskEditorWrap: document.getElementById('taskEditorWrap'),
+        taskNameInput: document.getElementById('taskNameInput'),
+        doneTaskBtn: document.getElementById('doneTaskBtn'),
+
+        // Watch dial & controls
+        watchDialSvg: document.getElementById('watchDialSvg'),
         phaseLabel: document.getElementById('phaseLabel'),
         roundDots: document.getElementById('roundDots'),
         timerDisplay: document.getElementById('timerDisplay'),
@@ -2054,27 +2513,14 @@
         resetBtn: document.getElementById('resetBtn'),
         finishLogBtn: document.getElementById('finishLogBtn'),
         skipPhaseBtn: document.getElementById('skipPhaseBtn'),
-
         distractedBtn: document.getElementById('distractedBtn'),
         distractedCount: document.getElementById('distractedCount'),
-        soundToggleBtn: document.getElementById('soundToggleBtn'),
-        soundToggleText: document.getElementById('soundToggleText'),
-        keepAliveBtn: document.getElementById('keepAliveBtn'),
-        keepAliveDot: document.getElementById('keepAliveDot'),
-        keepAliveText: document.getElementById('keepAliveText'),
-        notifyToggleBtn: document.getElementById('notifyToggleBtn'),
-        notifyToggleText: document.getElementById('notifyToggleText'),
-
-        wakeDot: document.getElementById('wakeDot'),
-        wakeLabel: document.getElementById('wakeLabel'),
-        offlineSetupBtn: document.getElementById('offlineSetupBtn'),
-        offlineDot: document.getElementById('offlineDot'),
-        offlineChipLabel: document.getElementById('offlineChipLabel'),
 
         // Fullscreen & OLED Lock
         fullscreenOverlay: document.getElementById('fullscreenOverlay'),
         fsContextLabel: document.getElementById('fsContextLabel'),
         fsClock: document.getElementById('fsClock'),
+        fsWatchDialSvg: document.getElementById('fsWatchDialSvg'),
         fsTaskLabel: document.getElementById('fsTaskLabel'),
         fsTimerDisplay: document.getElementById('fsTimerDisplay'),
         fsNormalControls: document.getElementById('fsNormalControls'),
@@ -2086,6 +2532,23 @@
         holdUnlockBtn: document.getElementById('holdUnlockBtn'),
         holdUnlockFill: document.getElementById('holdUnlockFill'),
 
+        // Unified Settings Sheet
+        settingsSheet: document.getElementById('settingsSheet'),
+        closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+        themeLightBtn: document.getElementById('themeLightBtn'),
+        themeDarkBtn: document.getElementById('themeDarkBtn'),
+        ambientSwatchGrid: document.getElementById('ambientSwatchGrid'),
+        ambientIntensityRange: document.getElementById('ambientIntensityRange'),
+        ambientIntensityVal: document.getElementById('ambientIntensityVal'),
+        soundToggleInput: document.getElementById('soundToggleInput'),
+        notifyToggleInput: document.getElementById('notifyToggleInput'),
+        notifyStatusText: document.getElementById('notifyStatusText'),
+        wakeLockToggleInput: document.getElementById('wakeLockToggleInput'),
+        wakeStatusText: document.getElementById('wakeStatusText'),
+        keepAliveToggleInput: document.getElementById('keepAliveToggleInput'),
+        keepAliveStatusText: document.getElementById('keepAliveStatusText'),
+        offlineStatusChip: document.getElementById('offlineStatusChip'),
+
         // Reflection Modal
         reflectionModal: document.getElementById('reflectionModal'),
         reflectionSummary: document.getElementById('reflectionSummary'),
@@ -2095,40 +2558,39 @@
         discardSessionBtn: document.getElementById('discardSessionBtn'),
         saveReflectionBtn: document.getElementById('saveReflectionBtn'),
 
-        // Plan View (Exams & Revisions)
+        // Plan View (Exams & Revisions — Collapsible Forms)
+        toggleExamFormBtn: document.getElementById('toggleExamFormBtn'),
         addExamForm: document.getElementById('addExamForm'),
         examNameInput: document.getElementById('examNameInput'),
         examSubjectSelect: document.getElementById('examSubjectSelect'),
         examDateInput: document.getElementById('examDateInput'),
         examTargetHoursInput: document.getElementById('examTargetHoursInput'),
+        cancelExamFormBtn: document.getElementById('cancelExamFormBtn'),
         examList: document.getElementById('examList'),
 
+        toggleRevFormBtn: document.getElementById('toggleRevFormBtn'),
         addRevisionForm: document.getElementById('addRevisionForm'),
         revTopicInput: document.getElementById('revTopicInput'),
         revSubjectSelect: document.getElementById('revSubjectSelect'),
+        cancelRevFormBtn: document.getElementById('cancelRevFormBtn'),
         revisionList: document.getElementById('revisionList'),
 
-        // Ambient, Revision Due & Offline Modals
-        ambientModal: document.getElementById('ambientModal'),
-        ambientSwatchGrid: document.getElementById('ambientSwatchGrid'),
-        ambientIntensityRange: document.getElementById('ambientIntensityRange'),
-        ambientIntensityVal: document.getElementById('ambientIntensityVal'),
-        closeAmbientBtn: document.getElementById('closeAmbientBtn'),
-
+        // Revision Due & Confirm Modals
         revisionDueModal: document.getElementById('revisionDueModal'),
         revDueSub: document.getElementById('revDueSub'),
         revDueModalList: document.getElementById('revDueModalList'),
         closeRevDueBtn: document.getElementById('closeRevDueBtn'),
 
-        offlineModal: document.getElementById('offlineModal'),
-        offlineStatusSummary: document.getElementById('offlineStatusSummary'),
-        swCodePreview: document.getElementById('swCodePreview'),
-        manifestCodePreview: document.getElementById('manifestCodePreview'),
-        copySwBtn: document.getElementById('copySwBtn'),
-        copyManifestBtn: document.getElementById('copyManifestBtn'),
-        closeOfflineModalBtn: document.getElementById('closeOfflineModalBtn'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
 
-        // Insights
+        // Insights & Empty States
+        insightsEmptyState: document.getElementById('insightsEmptyState'),
+        emptyStartStudyingBtn: document.getElementById('emptyStartStudyingBtn'),
+        kpiGrid: document.getElementById('kpiGrid'),
         kpiToday: document.getElementById('kpiToday'),
         kpiTodaySub: document.getElementById('kpiTodaySub'),
         kpiTodayDelta: document.getElementById('kpiTodayDelta'),
@@ -2139,8 +2601,11 @@
         kpiStreakSub: document.getElementById('kpiStreakSub'),
         plannedActualList: document.getElementById('plannedActualList'),
         weeklyChartTotal: document.getElementById('weeklyChartTotal'),
+        weeklyChartEmpty: document.getElementById('weeklyChartEmpty'),
+        weeklyChartBody: document.getElementById('weeklyChartBody'),
         weeklyChartBars: document.getElementById('weeklyChartBars'),
         weeklyChartLegend: document.getElementById('weeklyChartLegend'),
+        sessionLogSub: document.getElementById('sessionLogSub'),
         sessionLogList: document.getElementById('sessionLogList'),
         exportCsvBtn: document.getElementById('exportCsvBtn'),
         clearDataBtn: document.getElementById('clearDataBtn'),
@@ -2195,20 +2660,30 @@
         return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
       }
 
-      function copyTextReliable(text, label) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast(`${label} copied`);
-        } catch (err) {
-          showToast(`Unable to copy ${label}`);
-        }
+      // Reusable in-app confirmation modal (returns Promise<boolean>)
+      let activeConfirmResolver = null;
+      function requestConfirm({ title, message, confirmText = 'Confirm', danger = false }) {
+        return new Promise((resolve) => {
+          if (activeConfirmResolver) {
+            activeConfirmResolver(false);
+            activeConfirmResolver = null;
+          }
+          activeConfirmResolver = resolve;
+          el.confirmTitle.textContent = title;
+          el.confirmMessage.textContent = message;
+          el.confirmOkBtn.textContent = confirmText;
+          el.confirmOkBtn.className = `btn btn-sm ${danger ? 'btn-danger' : 'btn-primary'}`;
+          el.confirmModal.classList.remove('hidden');
+          setTimeout(() => el.confirmCancelBtn.focus(), 30);
+        });
+      }
+
+      function settleConfirm(result) {
+        if (!activeConfirmResolver) return;
+        const resolver = activeConfirmResolver;
+        activeConfirmResolver = null;
+        el.confirmModal.classList.add('hidden');
+        resolver(result);
       }
 
       function getIsoWeekKey(dateObj) {
@@ -2257,15 +2732,30 @@
       }
 
       /* =====================================================================
-         2. OFFLINE AUDIO CHIME (WEB AUDIO API) & PWA ICON
+         2. OFFLINE AUDIO CHIME (SINGLE REUSED AUDIOCONTEXT) & APPLE TOUCH ICON
          ===================================================================== */
+
+      function ensureAudioContext() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!state.audioCtx) {
+            state.audioCtx = new AudioCtx();
+          }
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume().catch(() => {});
+          }
+          return state.audioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
 
       function playEndChime() {
         if (!state.prefs.soundEnabled) return;
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          const ctx = ensureAudioContext();
+          if (!ctx) return;
           const now = ctx.currentTime;
           const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 gentle triad
 
@@ -2289,12 +2779,13 @@
         document.body.classList.remove('alert-flash');
         void document.body.offsetWidth; // restart animation
         document.body.classList.add('alert-flash');
+        setTimeout(() => document.body.classList.remove('alert-flash'), 2600);
         if (navigator.vibrate) {
           try { navigator.vibrate([120, 80, 120]); } catch (err) {}
         }
       }
 
-      function initOfflineManifest() {
+      function initAppleTouchIcon() {
         try {
           const canvas = document.createElement('canvas');
           canvas.width = 512;
@@ -2316,19 +2807,6 @@
           state.appIconDataUrl = iconUrl;
           const appleIcon = document.getElementById('appleTouchIcon');
           if (appleIcon) appleIcon.href = iconUrl;
-
-          const manifest = {
-            name: 'AURA — Study Timer',
-            short_name: 'AURA',
-            start_url: window.location.href,
-            display: 'standalone',
-            background_color: '#09090B',
-            theme_color: '#09090B',
-            icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          const link = document.getElementById('manifestLink');
-          if (link) link.href = URL.createObjectURL(blob);
         } catch (err) {}
       }
 
@@ -2406,7 +2884,7 @@
         }
       }
 
-      function sendSessionEndNotification(phase) {
+      async function sendSessionEndNotification(phase) {
         if (!state.prefs.notifyEnabled || !('Notification' in window)) return;
         if (Notification.permission !== 'granted') return;
         if (document.visibilityState === 'visible') return;
@@ -2415,71 +2893,72 @@
           const body = phase === 'focus'
             ? `Great work on ${state.timer.subject}. Log your reflection when ready.`
             : 'Ready to begin your next focus block.';
-          new Notification(title, { body, icon: state.appIconDataUrl || undefined });
+          const options = {
+            body,
+            icon: state.appIconDataUrl || undefined,
+            tag: 'aura-session-end',
+            renotify: true
+          };
+
+          let reg = state.swRegistration;
+          if (!reg && 'serviceWorker' in navigator) {
+            reg = await navigator.serviceWorker.getRegistration();
+          }
+
+          if (reg && typeof reg.showNotification === 'function') {
+            await reg.showNotification(title, options);
+          } else {
+            new Notification(title, options);
+          }
         } catch (err) {}
       }
 
       /* =====================================================================
-         2C. OFFLINE SERVICE WORKER REGISTRATION & GITHUB PAGES HELPER
+         2C. OFFLINE SERVICE WORKER REGISTRATION & RELEASE UPDATES
          ===================================================================== */
-
-      const SW_TEMPLATE = `const CACHE_NAME = 'aura-study-v2';
-const ASSETS = ['./', './index.html', './manifest.json'];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
-});`;
-
-      const MANIFEST_TEMPLATE = `{
-  "name": "AURA — Study Timer",
-  "short_name": "AURA",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#09090B",
-  "theme_color": "#09090B"
-}`;
 
       function updateOfflineIndicators() {
         const online = navigator.onLine;
-        el.offlineDot.classList.toggle('on', true);
-        el.offlineChipLabel.textContent = online
-          ? (state.swStatus === 'Cached & Ready' ? 'Offline Cached · Local Save' : 'Offline Ready · Setup')
-          : 'Offline Mode · Working Locally';
-        el.offlineStatusSummary.textContent =
-          `Network: ${online ? 'Online' : 'Offline'} · Service Worker: ${state.swStatus}`;
+        if (!online) {
+          el.offlineStatusChip.textContent = 'Offline mode · Working locally';
+          return;
+        }
+        el.offlineStatusChip.textContent = state.swStatus;
       }
 
       function initServiceWorker() {
-        el.swCodePreview.textContent = SW_TEMPLATE;
-        el.manifestCodePreview.textContent = MANIFEST_TEMPLATE;
         if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
-          navigator.serviceWorker.register('./sw.js').then(() => {
-            state.swStatus = 'Cached & Ready';
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+            state.swRegistration = reg;
+            state.swStatus = 'Cached & ready for offline use';
             updateOfflineIndicators();
+
+            // Check for new releases immediately
+            reg.update().catch(() => {});
+
+            reg.addEventListener('updatefound', () => {
+              const installing = reg.installing;
+              if (!installing) return;
+              installing.addEventListener('statechange', () => {
+                if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                  installing.postMessage({ type: 'SKIP_WAITING' });
+                  state.swStatus = 'Updated for offline use';
+                  updateOfflineIndicators();
+                  showToast('App updated to the latest release');
+                }
+              });
+            });
           }).catch(() => {
-            state.swStatus = 'Add sw.js to enable Airplane Mode launch';
+            state.swStatus = 'Local storage active';
+            updateOfflineIndicators();
+          });
+
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            state.swStatus = 'Cached & ready for offline use';
             updateOfflineIndicators();
           });
         } else {
-          state.swStatus = 'Local preview (add sw.js when hosting on GitHub Pages)';
+          state.swStatus = 'Local storage active';
           updateOfflineIndicators();
         }
       }
@@ -2528,6 +3007,7 @@ self.addEventListener('fetch', (event) => {
               theme: p.theme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'),
               soundEnabled: typeof p.soundEnabled === 'boolean' ? p.soundEnabled : true,
               notifyEnabled: typeof p.notifyEnabled === 'boolean' ? p.notifyEnabled : false,
+              wakeLockEnabled: typeof p.wakeLockEnabled === 'boolean' ? p.wakeLockEnabled : true,
               keepAliveEnabled: typeof p.keepAliveEnabled === 'boolean' ? p.keepAliveEnabled : false,
               ambientPreset: AMBIENT_PRESETS[p.ambientPreset] ? p.ambientPreset : 'amber',
               ambientIntensity: typeof p.ambientIntensity === 'number' ? p.ambientIntensity : 70,
@@ -2551,6 +3031,14 @@ self.addEventListener('fetch', (event) => {
           } else {
             state.timer.subject = state.subjects[0].name;
           }
+
+          const rawPending = localStorage.getItem(KEYS.PENDING_SESSION);
+          if (rawPending) {
+            const parsedPending = JSON.parse(rawPending);
+            if (parsedPending && typeof parsedPending === 'object' && parsedPending.durationSec > 0) {
+              state.pendingSession = parsedPending;
+            }
+          }
         } catch (err) {
           console.error('Failed to load state:', err);
           state.subjects = [...DEFAULT_SUBJECTS];
@@ -2561,17 +3049,41 @@ self.addEventListener('fetch', (event) => {
         saveKey(KEYS.ACTIVE, state.timer);
       }
 
+      function persistPendingSession() {
+        if (!state.pendingSession) {
+          try { localStorage.removeItem(KEYS.PENDING_SESSION); } catch (err) {}
+          return;
+        }
+        saveKey(KEYS.PENDING_SESSION, state.pendingSession);
+      }
+
       /* =====================================================================
-         4. THEME (LIGHT / DARK)
+         4. THEME, AMBIENT & SETTINGS SHEET SYNC
          ===================================================================== */
 
       function applyTheme() {
         const isDark = state.prefs.theme === 'dark';
         document.documentElement.setAttribute('data-theme', state.prefs.theme);
         el.metaThemeColor.setAttribute('content', isDark ? '#09090B' : '#FAFAFA');
-        el.themeIconSun.classList.toggle('hidden', !isDark);
-        el.themeIconMoon.classList.toggle('hidden', isDark);
+        el.themeLightBtn.classList.toggle('active', !isDark);
+        el.themeDarkBtn.classList.toggle('active', isDark);
         applyAmbientLighting();
+      }
+
+      function applySubjectColor() {
+        const color = getSubjectColor(state.timer.subject);
+        document.documentElement.style.setProperty('--subject-color', color);
+        el.subjectSelectDot.style.background = color;
+      }
+
+      function syncSettingsSheetUI() {
+        el.soundToggleInput.checked = !!state.prefs.soundEnabled;
+        el.notifyToggleInput.checked = !!state.prefs.notifyEnabled;
+        el.wakeLockToggleInput.checked = !!state.prefs.wakeLockEnabled;
+        el.keepAliveToggleInput.checked = !!state.prefs.keepAliveEnabled;
+        el.keepAliveStatusText.textContent = state.prefs.keepAliveEnabled && state.timer.isRunning
+          ? 'Active · Controls shown on lock screen'
+          : 'Silent audio + lock-screen media controls';
       }
 
       function applyAmbientLighting() {
@@ -2607,8 +3119,64 @@ self.addEventListener('fetch', (event) => {
       }
 
       /* =====================================================================
-         5. TIMESTAMP-BASED TIMER ENGINE
+         5. WATCH DIAL (60 TICKS) & TIMESTAMP-BASED TIMER ENGINE
          ===================================================================== */
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const dialTickNodes = new Map();
+
+      function buildWatchDialTicks(svgEl) {
+        if (!svgEl) return;
+        const group = svgEl.querySelector('.dial-ticks-group');
+        if (!group) return;
+        group.innerHTML = '';
+        const nodes = [];
+        const cx = 140;
+        const cy = 140;
+        const rOuter = 132;
+
+        for (let i = 0; i < 60; i++) {
+          const isMajor = i % 5 === 0;
+          const rInner = isMajor ? 115 : 121;
+          const angleRad = ((i * 6 - 90) * Math.PI) / 180;
+          const line = document.createElementNS(SVG_NS, 'line');
+          line.setAttribute('x1', (cx + rInner * Math.cos(angleRad)).toFixed(2));
+          line.setAttribute('y1', (cy + rInner * Math.sin(angleRad)).toFixed(2));
+          line.setAttribute('x2', (cx + rOuter * Math.cos(angleRad)).toFixed(2));
+          line.setAttribute('y2', (cy + rOuter * Math.sin(angleRad)).toFixed(2));
+          line.setAttribute('stroke-width', isMajor ? '2.6' : '1.6');
+          line.setAttribute('class', 'dial-tick lit');
+          group.appendChild(line);
+          nodes.push(line);
+        }
+        dialTickNodes.set(svgEl, nodes);
+      }
+
+      function getElapsedTicksOutCount() {
+        const t = state.timer;
+        if (t.mode === 'countup') {
+          // 60 ticks go out 1 per second within each minute cycle
+          const secInMinute = Math.floor(getElapsedMs() / 1000) % 60;
+          return secInMinute;
+        }
+        const target = Math.max(1, t.targetMs);
+        const elapsed = Math.min(target, getElapsedMs());
+        if (elapsed >= target) return 60;
+        return Math.floor((elapsed / target) * 60);
+      }
+
+      function updateWatchDials() {
+        const goneCount = getElapsedTicksOutCount();
+        [el.watchDialSvg, el.fsWatchDialSvg].forEach((svgEl) => {
+          const nodes = dialTickNodes.get(svgEl);
+          if (!nodes) return;
+          for (let i = 0; i < 60; i++) {
+            const isOut = i < goneCount;
+            nodes[i].classList.toggle('out', isOut);
+            nodes[i].classList.toggle('lit', !isOut);
+          }
+        });
+      }
 
       function getModeDurations(mode) {
         if (mode === 'pomo25') return { focusMs: 25 * 60 * 1000, breakMs: 5 * 60 * 1000 };
@@ -2652,11 +3220,12 @@ self.addEventListener('fetch', (event) => {
 
       function startLongBreak(minutes) {
         state.timer.isRunning = false;
-        cancelAnimationFrame(state.rafId);
+        stopLoops();
         state.timer.phase = 'longbreak';
         state.timer.targetMs = minutes * 60 * 1000;
         state.timer.accumulatedMs = 0;
         state.timer.startTimestamp = null;
+        state.timer.sessionStartedAt = null;
         state.timer.showLongBreakPrompt = false;
         state.timer.roundsCompleted = 0;
         persistActiveTimer();
@@ -2666,9 +3235,11 @@ self.addEventListener('fetch', (event) => {
 
       function startTimer() {
         if (state.timer.isRunning) return;
+        ensureAudioContext();
+        el.addSubjectForm.classList.add('hidden');
         state.timer.isRunning = true;
         state.timer.startTimestamp = Date.now();
-        if (!state.timer.sessionStartedAt) {
+        if (state.timer.phase === 'focus' && !state.timer.sessionStartedAt) {
           state.timer.sessionStartedAt = Date.now();
         }
         persistActiveTimer();
@@ -2802,6 +3373,7 @@ self.addEventListener('fetch', (event) => {
         stopLoops();
         state.timer.startTimestamp = null;
         state.timer.accumulatedMs = 0;
+        state.timer.sessionStartedAt = null;
         state.timer.phase = 'focus';
         state.timer.targetMs = getModeDurations(state.timer.mode).focusMs;
         persistActiveTimer();
@@ -2844,8 +3416,13 @@ self.addEventListener('fetch', (event) => {
       function updateTimerDigitsOnly() {
         const ms = getDisplayMs();
         const text = state.timer.mode === 'countup' ? formatCountUp(ms) : formatClockMMSS(ms);
+        const isLong = text.length > 5;
         el.timerDisplay.textContent = text;
+        el.timerDisplay.classList.toggle('is-long', isLong);
         el.fsTimerDisplay.textContent = text;
+        el.fsTimerDisplay.classList.toggle('is-long', isLong);
+
+        updateWatchDials();
 
         if (state.timer.isRunning) {
           const phaseText = state.timer.phase === 'focus' ? 'Focus' : 'Break';
@@ -2855,42 +3432,60 @@ self.addEventListener('fetch', (event) => {
         }
       }
 
+      function renderTaskUI(editing) {
+        const hasTask = Boolean(state.timer.taskName && state.timer.taskName.trim());
+        el.addTaskBtn.classList.toggle('hidden', editing || hasTask);
+        el.taskChipWrap.classList.toggle('hidden', editing || !hasTask);
+        el.taskEditorWrap.classList.toggle('hidden', !editing);
+        if (hasTask) {
+          el.taskChipText.textContent = state.timer.taskName.trim();
+        }
+      }
+
       function renderTimerUI() {
         const t = state.timer;
         const elapsed = getElapsedMs();
+        const isFocusInProgress = t.phase === 'focus' && (t.isRunning || elapsed > 0);
 
-        // Mode pills
-        el.modePills.forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.mode === t.mode);
-        });
+        applySubjectColor();
+
+        // Compact selectors (lock subject while a focus session is in progress)
+        el.modeSelect.value = t.mode;
+        if (el.subjectSelect.value !== t.subject) {
+          el.subjectSelect.value = t.subject;
+        }
+        el.subjectSelect.disabled = isFocusInProgress;
+        el.subjectSelect.title = isFocusInProgress
+          ? 'Finish or reset the current session to change subject'
+          : 'Select subject';
 
         // Custom inputs visibility
         el.customBar.classList.toggle('hidden', t.mode !== 'custom');
         el.customFocusInput.value = state.prefs.customFocusMin;
         el.customBreakInput.value = state.prefs.customBreakMin;
 
-        // Long break banner
-        el.longBreakBanner.classList.toggle('hidden', !t.showLongBreakPrompt);
+        // Long break banner (always hidden in Count-Up mode)
+        el.longBreakBanner.classList.toggle('hidden', !t.showLongBreakPrompt || t.mode === 'countup');
 
         // Phase label & Round dots
         if (t.mode === 'countup') {
-          el.phaseLabel.textContent = 'Count-Up Focus';
+          el.phaseLabel.textContent = 'Count-Up';
           el.roundDots.innerHTML = '';
         } else {
           el.phaseLabel.textContent =
-            t.phase === 'focus' ? 'Focus' : t.phase === 'longbreak' ? 'Long Break' : 'Short Break';
+            t.phase === 'focus' ? 'Focus' : t.phase === 'longbreak' ? 'Long Break' : 'Break';
           const filled = Math.min(4, t.roundsCompleted || 0);
           el.roundDots.innerHTML = [0, 1, 2, 3]
             .map((i) => `<span class="round-dot ${i < filled ? 'filled' : ''}"></span>`)
             .join('');
         }
 
-        // Digits & Subtext
+        // Digits, watch dial & subtext
         updateTimerDigitsOnly();
         if (t.isRunning) {
           el.timerSubtext.textContent = t.phase === 'focus'
-            ? `${t.subject}${t.taskName ? ' · ' + t.taskName : ''}`
-            : 'Rest your eyes and step away';
+            ? (t.taskName ? t.taskName : t.subject)
+            : 'Step away & rest';
         } else if (elapsed > 0) {
           el.timerSubtext.textContent = 'Paused';
         } else {
@@ -2912,114 +3507,62 @@ self.addEventListener('fetch', (event) => {
         // Distracted counter
         el.distractedCount.textContent = String(t.distractions || 0);
         el.fsDistractedCount.textContent = String(t.distractions || 0);
-        // Sound, Keep-Alive & Notifications labels
-        el.soundToggleText.textContent = state.prefs.soundEnabled ? 'Sound: On' : 'Sound: Off';
-        el.keepAliveText.textContent = state.prefs.keepAliveEnabled ? 'Lock-Screen: On' : 'Lock-Screen: Off';
-        el.keepAliveDot.classList.toggle('on', state.prefs.keepAliveEnabled && state.timer.isRunning);
-        el.notifyToggleText.textContent = state.prefs.notifyEnabled ? 'Alerts: On' : 'Alerts: Off';
 
-        // Fullscreen context
+        // Settings sheet toggles sync
+        syncSettingsSheetUI();
+
+        // Fullscreen context & task display
         el.fsContextLabel.textContent = `${t.subject} · ${el.phaseLabel.textContent}`;
         el.fsTaskLabel.textContent = t.taskName || '';
         el.taskNameInput.value = t.taskName || '';
+        if (el.taskEditorWrap.classList.contains('hidden')) {
+          renderTaskUI(false);
+        }
       }
 
       /* =====================================================================
-         6. SUBJECT TAGS
+         6. COMPACT SUBJECT SELECTOR
          ===================================================================== */
-
-      let addingSubject = false;
 
       function renderSubjects() {
-        const pillsHtml = state.subjects.map((subj) => {
-          const active = subj.name === state.timer.subject;
-          return `
-            <button type="button" class="subject-pill ${active ? 'active' : ''}" data-subject="${escapeHtml(subj.name)}">
-              <span class="subject-dot" style="background:${subj.color};"></span>
-              <span>${escapeHtml(subj.name)}</span>
-            </button>
-          `;
-        }).join('');
+        const optionsHtml = state.subjects.map((subj) =>
+          `<option value="${escapeHtml(subj.name)}">${escapeHtml(subj.name)}</option>`
+        ).join('');
 
-        const addControl = addingSubject
-          ? `<form id="addSubjectForm" class="add-subject-inline">
-               <input id="newSubjectInput" type="text" maxlength="24" placeholder="New subject..." class="input" />
-               <button type="submit" class="btn btn-sm btn-primary">Add</button>
-             </form>`
-          : `<button type="button" id="showAddSubjectBtn" class="subject-pill" title="Add subject">+ Subject</button>`;
-
-        el.subjectStrip.innerHTML = pillsHtml + addControl;
-
-        el.subjectStrip.querySelectorAll('[data-subject]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.timer.subject = btn.dataset.subject;
-            persistActiveTimer();
-            renderSubjects();
-            renderTimerUI();
-          });
-        });
-
-        const showBtn = document.getElementById('showAddSubjectBtn');
-        if (showBtn) {
-          showBtn.addEventListener('click', () => {
-            addingSubject = true;
-            renderSubjects();
-            const inp = document.getElementById('newSubjectInput');
-            if (inp) inp.focus();
-          });
-        }
-
-        const form = document.getElementById('addSubjectForm');
-        if (form) {
-          form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const inp = document.getElementById('newSubjectInput');
-            const name = inp ? inp.value.trim() : '';
-            if (name && !state.subjects.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
-              const color = SUBJECT_PALETTE[state.subjects.length % SUBJECT_PALETTE.length];
-              state.subjects.push({ name, color });
-              state.dailyPlans[name] = 1;
-              state.timer.subject = name;
-              saveKey(KEYS.SUBJECTS, state.subjects);
-              saveKey(KEYS.PLANS, state.dailyPlans);
-              persistActiveTimer();
-            }
-            addingSubject = false;
-            renderSubjects();
-            renderSubjectSelects();
-            renderTimerUI();
-          });
-
-          const inp = document.getElementById('newSubjectInput');
-          if (inp) {
-            inp.addEventListener('blur', () => {
-              setTimeout(() => {
-                if (addingSubject && !inp.value.trim()) {
-                  addingSubject = false;
-                  renderSubjects();
-                }
-              }, 150);
-            });
-          }
-        }
+        el.subjectSelect.innerHTML = optionsHtml + `<option value="__add_new__">+ Add subject…</option>`;
+        el.subjectSelect.value = state.timer.subject;
+        applySubjectColor();
       }
 
       /* =====================================================================
-         7. POST-SESSION REFLECTION MODAL
+         7. POST-SESSION REFLECTION MODAL (PERSISTED UNTIL SAVED OR DISCARDED)
          ===================================================================== */
 
-      function openReflectionModal(pending) {
-        state.pendingSession = pending;
-        state.selectedRating = 4;
-        el.reflectionInput.value = '';
-        el.scheduleRevisionCheck.checked = true;
+      function openReflectionModal(pending, isRestoring = false) {
+        const draftRating = isRestoring && Number(pending.draftRating) >= 1 && Number(pending.draftRating) <= 5
+          ? Number(pending.draftRating)
+          : 4;
+        const draftNote = isRestoring ? (pending.draftNote || '') : '';
+        const draftScheduleRev = isRestoring ? Boolean(pending.draftScheduleRev) : false;
+
+        state.pendingSession = {
+          ...pending,
+          draftRating,
+          draftNote,
+          draftScheduleRev
+        };
+        persistPendingSession();
+
+        state.selectedRating = draftRating;
+        el.reflectionInput.value = draftNote;
+        el.scheduleRevisionCheck.checked = draftScheduleRev;
         el.reflectionSummary.textContent =
           `${formatMinShort(pending.durationSec)} · ${pending.subject}` +
           (pending.taskName ? ` (${pending.taskName})` : '') +
           ` · ${pending.distractions} distraction${pending.distractions === 1 ? '' : 's'}`;
 
         el.ratingButtons.querySelectorAll('.rating-btn').forEach((btn) => {
-          btn.classList.toggle('selected', Number(btn.dataset.rating) === 4);
+          btn.classList.toggle('selected', Number(btn.dataset.rating) === draftRating);
         });
 
         el.reflectionModal.classList.remove('hidden');
@@ -3029,16 +3572,19 @@ self.addEventListener('fetch', (event) => {
       function closeReflectionModal() {
         el.reflectionModal.classList.add('hidden');
         state.pendingSession = null;
+        persistPendingSession();
       }
 
       function saveReflectionSession() {
         if (!state.pendingSession) return;
         const p = state.pendingSession;
         const finishedDate = new Date(p.startedAt);
+        const nowTs = Date.now();
         const record = {
-          id: `s-${Date.now()}`,
+          id: `s-${nowTs}`,
           dateKey: getDateKey(finishedDate),
           startedAt: p.startedAt,
+          loggedAt: nowTs,
           subject: p.subject,
           taskName: p.taskName || '',
           mode: p.mode,
@@ -3051,7 +3597,7 @@ self.addEventListener('fetch', (event) => {
         state.sessions.unshift(record);
         saveKey(KEYS.SESSIONS, state.sessions);
 
-        // Automatically schedule spaced revision at +1, +3, +7, +14 days if checked
+        // Schedule spaced revision at +1, +3, +7, +14 days only if checked (off by default)
         if (el.scheduleRevisionCheck.checked) {
           const topicLabel = record.taskName || record.finishedNote || `${record.subject} review`;
           addRevisionItem(record.subject, topicLabel, record.dateKey);
@@ -3078,21 +3624,44 @@ self.addEventListener('fetch', (event) => {
 
       function addRevisionItem(subject, topic, baseDateKey) {
         const cleanTopic = String(topic || '').trim();
-        if (!cleanTopic) return;
+        if (!cleanTopic) return { added: false, duplicate: false };
+
+        // Prevent duplicate topics for the same subject (case-insensitive)
+        const normSubject = String(subject || '').trim().toLowerCase();
+        const normTopic = cleanTopic.toLowerCase();
+        const exists = state.revisions.some(
+          (r) =>
+            String(r.subject || '').trim().toLowerCase() === normSubject &&
+            String(r.topic || '').trim().toLowerCase() === normTopic
+        );
+        if (exists) {
+          return { added: false, duplicate: true };
+        }
+
+        // Schedule first checkpoint from baseDateKey, and subsequent checkpoints
+        // chained off the preceding date (re-anchored when each review completes)
+        let anchorDate = baseDateKey;
+        const checkpoints = REVISION_INTERVALS.map((dayOffset) => {
+          anchorDate = addDaysToDateKey(anchorDate, dayOffset);
+          return {
+            dayOffset,
+            dueDate: anchorDate,
+            done: false,
+            doneAt: null,
+            doneDate: null
+          };
+        });
+
         const rev = {
           id: `rev-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           subject,
           topic: cleanTopic,
           baseDateKey,
-          checkpoints: REVISION_INTERVALS.map((dayOffset) => ({
-            dayOffset,
-            dueDate: addDaysToDateKey(baseDateKey, dayOffset),
-            done: false,
-            doneAt: null
-          }))
+          checkpoints
         };
         state.revisions.unshift(rev);
         saveKey(KEYS.REVISIONS, state.revisions);
+        return { added: true, duplicate: false };
       }
 
       function getDueRevisionCheckpoints(todayKey) {
@@ -3109,8 +3678,20 @@ self.addEventListener('fetch', (event) => {
       function markRevisionDone(revId, cpIndex) {
         const rev = state.revisions.find((r) => r.id === revId);
         if (!rev || !rev.checkpoints[cpIndex]) return;
+        const completedDateKey = getDateKey(new Date());
         rev.checkpoints[cpIndex].done = true;
         rev.checkpoints[cpIndex].doneAt = Date.now();
+        rev.checkpoints[cpIndex].doneDate = completedDateKey;
+
+        // Schedule each next review starting from the date the last one was completed
+        let anchorDate = completedDateKey;
+        for (let i = cpIndex + 1; i < rev.checkpoints.length; i++) {
+          if (!rev.checkpoints[i].done) {
+            anchorDate = addDaysToDateKey(anchorDate, rev.checkpoints[i].dayOffset);
+            rev.checkpoints[i].dueDate = anchorDate;
+          }
+        }
+
         saveKey(KEYS.REVISIONS, state.revisions);
         updateDueRevisionBadges();
         renderRevisionDueModal();
@@ -3124,6 +3705,16 @@ self.addEventListener('fetch', (event) => {
         const todayKey = getDateKey(new Date());
         const base = rev.checkpoints[cpIndex].dueDate > todayKey ? rev.checkpoints[cpIndex].dueDate : todayKey;
         rev.checkpoints[cpIndex].dueDate = addDaysToDateKey(base, 1);
+
+        // Cascade estimated dates for subsequent uncompleted checkpoints
+        let anchorDate = rev.checkpoints[cpIndex].dueDate;
+        for (let i = cpIndex + 1; i < rev.checkpoints.length; i++) {
+          if (!rev.checkpoints[i].done) {
+            anchorDate = addDaysToDateKey(anchorDate, rev.checkpoints[i].dayOffset);
+            rev.checkpoints[i].dueDate = anchorDate;
+          }
+        }
+
         saveKey(KEYS.REVISIONS, state.revisions);
         updateDueRevisionBadges();
         renderRevisionDueModal();
@@ -3198,6 +3789,24 @@ self.addEventListener('fetch', (event) => {
         });
       }
 
+      function setExamFormOpen(open) {
+        el.addExamForm.classList.toggle('hidden', !open);
+        el.toggleExamFormBtn.setAttribute('aria-expanded', String(open));
+        el.toggleExamFormBtn.textContent = open ? 'Close' : '+ Add Exam';
+        if (open) {
+          setTimeout(() => el.examNameInput.focus(), 40);
+        }
+      }
+
+      function setRevFormOpen(open) {
+        el.addRevisionForm.classList.toggle('hidden', !open);
+        el.toggleRevFormBtn.setAttribute('aria-expanded', String(open));
+        el.toggleRevFormBtn.textContent = open ? 'Close' : '+ Add Topic';
+        if (open) {
+          setTimeout(() => el.revTopicInput.focus(), 40);
+        }
+      }
+
       function renderPlanView() {
         renderSubjectSelects();
         const todayKey = getDateKey(new Date());
@@ -3207,20 +3816,36 @@ self.addEventListener('fetch', (event) => {
           el.examDateInput.value = addDaysToDateKey(todayKey, 14);
         }
 
-        // Compute total logged hours per subject
-        const subjectLoggedHrs = {};
-        state.sessions.forEach((s) => {
-          subjectLoggedHrs[s.subject] = (subjectLoggedHrs[s.subject] || 0) + (s.durationSec / 3600);
-        });
-
         // 1. Render Exams sorted by closest upcoming date
         if (!state.exams.length) {
-          el.examList.innerHTML = '<div class="kpi-sub">No exams added yet. Add an upcoming exam to calculate required study hours per day.</div>';
+          el.examList.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+                  <path stroke-linecap="round" d="M8 2v4m8-4v4M3 10h18"></path>
+                </svg>
+              </div>
+              <p class="empty-state-title">No exams scheduled yet</p>
+              <p class="empty-state-text">Add an exam date and target hours to calculate how much you need to study each day.</p>
+              <button type="button" id="emptyAddExamBtn" class="btn btn-sm btn-primary">+ Add your first exam</button>
+            </div>
+          `;
+          const emptyBtn = document.getElementById('emptyAddExamBtn');
+          if (emptyBtn) emptyBtn.addEventListener('click', () => setExamFormOpen(true));
         } else {
           const sortedExams = [...state.exams].sort((a, b) => a.examDate.localeCompare(b.examDate));
           el.examList.innerHTML = sortedExams.map((ex) => {
             const daysLeft = diffDaysBetweenKeys(todayKey, ex.examDate);
-            const logged = subjectLoggedHrs[ex.subject] || 0;
+            // Count only hours logged AFTER this exam was added
+            const examAddedAt = Number(ex.createdAt) || 0;
+            const logged = state.sessions.reduce((sum, s) => {
+              const sessionTs = Number(s.loggedAt || s.startedAt || 0);
+              if (s.subject === ex.subject && sessionTs >= examAddedAt) {
+                return sum + (s.durationSec / 3600);
+              }
+              return sum;
+            }, 0);
             const remainingHrs = Math.max(0, ex.targetHours - logged);
             const pct = ex.targetHours > 0 ? Math.min(100, Math.round((logged / ex.targetHours) * 100)) : 100;
             const color = getSubjectColor(ex.subject);
@@ -3280,7 +3905,21 @@ self.addEventListener('fetch', (event) => {
 
         // 2. Render Spaced Revisions (due items first)
         if (!state.revisions.length) {
-          el.revisionList.innerHTML = '<div class="kpi-sub">No revision topics scheduled yet. Complete a focus session or add a topic above.</div>';
+          el.revisionList.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.49 9A9 9 0 005.64 5.64L4 9m16 6l-1.64 3.36A9 9 0 013.51 15"></path>
+                </svg>
+              </div>
+              <p class="empty-state-title">No revision topics yet</p>
+              <p class="empty-state-text">Topics you finish in a focus session—or add manually—will reappear at 1, 3, 7, and 14 days.</p>
+              <button type="button" id="emptyAddTopicBtn" class="btn btn-sm btn-primary">+ Add a topic</button>
+            </div>
+          `;
+          const emptyRevBtn = document.getElementById('emptyAddTopicBtn');
+          if (emptyRevBtn) emptyRevBtn.addEventListener('click', () => setRevFormOpen(true));
         } else {
           const sortedRevs = [...state.revisions].sort((a, b) => {
             const aDue = a.checkpoints.some((c) => !c.done && c.dueDate <= todayKey) ? 0 : 1;
@@ -3351,32 +3990,37 @@ self.addEventListener('fetch', (event) => {
          ===================================================================== */
 
       async function syncWakeLock() {
-        const shouldHold = state.timer.isRunning || state.fullscreen;
+        const shouldHold = state.prefs.wakeLockEnabled && (state.timer.isRunning || state.fullscreen);
         if (!('wakeLock' in navigator)) {
-          el.wakeLabel.textContent = 'Wake Lock: Unavailable';
-          el.wakeDot.classList.remove('on');
+          el.wakeStatusText.textContent = 'Wake Lock unavailable on this browser';
+          return;
+        }
+        if (!state.prefs.wakeLockEnabled) {
+          if (state.wakeLock) {
+            try { await state.wakeLock.release(); } catch (err) {}
+            state.wakeLock = null;
+          }
+          el.wakeStatusText.textContent = 'Wake Lock: Off';
           return;
         }
         if (shouldHold && document.visibilityState === 'visible') {
           if (state.wakeLock) return;
           try {
             state.wakeLock = await navigator.wakeLock.request('screen');
-            el.wakeLabel.textContent = 'Wake Lock: Active';
-            el.wakeDot.classList.add('on');
+            el.wakeStatusText.textContent = 'Wake Lock: Active while timing';
             state.wakeLock.addEventListener('release', () => {
               state.wakeLock = null;
-              el.wakeLabel.textContent = 'Wake Lock: Standby';
-              el.wakeDot.classList.remove('on');
+              el.wakeStatusText.textContent = state.prefs.wakeLockEnabled ? 'Wake Lock: Standby' : 'Wake Lock: Off';
             });
           } catch (err) {
-            el.wakeLabel.textContent = 'Wake Lock: Standby';
-            el.wakeDot.classList.remove('on');
+            el.wakeStatusText.textContent = 'Wake Lock: Standby';
           }
         } else if (!shouldHold && state.wakeLock) {
           try { await state.wakeLock.release(); } catch (err) {}
           state.wakeLock = null;
-          el.wakeLabel.textContent = 'Wake Lock: Standby';
-          el.wakeDot.classList.remove('on');
+          el.wakeStatusText.textContent = 'Wake Lock: Standby';
+        } else {
+          el.wakeStatusText.textContent = 'Wake Lock: Standby';
         }
       }
 
@@ -3510,6 +4154,10 @@ self.addEventListener('fetch', (event) => {
         const now = new Date();
         const todayKey = getDateKey(now);
         const yesterdayKey = addDaysToDateKey(todayKey, -1);
+        const hasAnySessions = state.sessions.length > 0;
+
+        el.insightsEmptyState.classList.toggle('hidden', hasAnySessions);
+        el.kpiGrid.classList.toggle('hidden', !hasAnySessions);
 
         // Aggregate daily totals & today's per-subject totals
         const dailyTotals = {};
@@ -3635,9 +4283,22 @@ self.addEventListener('fetch', (event) => {
         });
 
         el.plannedActualList.querySelectorAll('[data-remove-subject]').forEach((btn) => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             if (state.subjects.length <= 1) return;
             const name = btn.dataset.removeSubject;
+            const activeInProgress = state.timer.phase === 'focus' && (state.timer.isRunning || getElapsedMs() > 0);
+            if (state.timer.subject === name && activeInProgress) {
+              showToast('Finish or reset the active session before removing this subject');
+              return;
+            }
+            const ok = await requestConfirm({
+              title: `Remove "${name}"?`,
+              message: 'It will be removed from your subject list and daily plan. Past session logs will stay intact.',
+              confirmText: 'Remove',
+              danger: true
+            });
+            if (!ok) return;
+
             state.subjects = state.subjects.filter((s) => s.name !== name);
             delete state.dailyPlans[name];
             if (state.timer.subject === name) {
@@ -3648,52 +4309,67 @@ self.addEventListener('fetch', (event) => {
             saveKey(KEYS.PLANS, state.dailyPlans);
             renderSubjects();
             renderSubjectSelects();
+            renderTimerUI();
             renderInsights();
-            showToast(`Removed subject "${name}"`);
+            showToast(`Removed "${name}"`);
           });
         });
 
-        // Weekly Stacked Bar Chart by Subject
-        el.weeklyChartTotal.textContent = `${formatHours(weekSec)} total`;
-        let maxDaySec = 3600; // minimum 1h scale
-        last7Keys.forEach((d) => {
-          const total = dailyTotals[d.key] || 0;
-          if (total > maxDaySec) maxDaySec = total;
-        });
+        // Weekly Stacked Bar Chart by Subject (helpful empty state if 0 hours in last 7 days)
+        el.weeklyChartTotal.textContent = weekSec > 0 ? `${formatHours(weekSec)} total` : '';
+        el.weeklyChartEmpty.classList.toggle('hidden', weekSec > 0);
+        el.weeklyChartBody.classList.toggle('hidden', weekSec <= 0);
 
-        const subjectsUsedInWeek = new Set();
-        el.weeklyChartBars.innerHTML = last7Keys.map((d) => {
-          const dayMap = weekDaySubjectMap[d.key] || {};
-          const dayTotal = Object.values(dayMap).reduce((a, b) => a + b, 0);
-          const segmentsHtml = Object.entries(dayMap).map(([subj, sec]) => {
-            subjectsUsedInWeek.add(subj);
-            const heightPct = (sec / maxDaySec) * 100;
-            const color = getSubjectColor(subj);
-            return `<div class="chart-segment" style="height:${heightPct}%; background:${color};" title="${escapeHtml(subj)}: ${formatHours(sec)}"></div>`;
+        if (weekSec > 0) {
+          let maxDaySec = 3600; // minimum 1h scale
+          last7Keys.forEach((d) => {
+            const total = dailyTotals[d.key] || 0;
+            if (total > maxDaySec) maxDaySec = total;
+          });
+
+          const subjectsUsedInWeek = new Set();
+          el.weeklyChartBars.innerHTML = last7Keys.map((d) => {
+            const dayMap = weekDaySubjectMap[d.key] || {};
+            const dayTotal = Object.values(dayMap).reduce((a, b) => a + b, 0);
+            const segmentsHtml = Object.entries(dayMap).map(([subj, sec]) => {
+              subjectsUsedInWeek.add(subj);
+              const heightPct = (sec / maxDaySec) * 100;
+              const color = getSubjectColor(subj);
+              return `<div class="chart-segment" style="height:${heightPct}%; background:${color};" title="${escapeHtml(subj)}: ${formatHours(sec)}"></div>`;
+            }).join('');
+
+            return `
+              <div class="chart-col">
+                <div class="chart-col-total">${dayTotal > 0 ? formatHours(dayTotal) : ''}</div>
+                <div class="chart-stack">${segmentsHtml}</div>
+                <div class="chart-day ${d.isToday ? 'today' : ''}">${d.label}</div>
+              </div>
+            `;
           }).join('');
 
-          return `
-            <div class="chart-col">
-              <div class="chart-col-total">${dayTotal > 0 ? formatHours(dayTotal) : ''}</div>
-              <div class="chart-stack">${segmentsHtml}</div>
-              <div class="chart-day ${d.isToday ? 'today' : ''}">${d.label}</div>
+          const legendSubjects = state.subjects.filter((s) => subjectsUsedInWeek.has(s.name));
+          el.weeklyChartLegend.innerHTML = (legendSubjects.length ? legendSubjects : state.subjects).map((s) => `
+            <span class="legend-item">
+              <span class="subject-dot" style="background:${s.color};"></span>
+              <span>${escapeHtml(s.name)}</span>
+            </span>
+          `).join('');
+        }
+
+        // All Sessions List (view and delete every logged session)
+        el.sessionLogSub.textContent = state.sessions.length
+          ? `${state.sessions.length} session${state.sessions.length === 1 ? '' : 's'} saved locally`
+          : 'Saved locally on this device';
+
+        if (!state.sessions.length) {
+          el.sessionLogList.innerHTML = `
+            <div class="empty-state">
+              <p class="empty-state-title">No study sessions logged yet</p>
+              <p class="empty-state-text">Finish a Pomodoro or Count-Up session to save your progress and export CSV logs.</p>
             </div>
           `;
-        }).join('');
-
-        const legendSubjects = state.subjects.filter((s) => subjectsUsedInWeek.has(s.name));
-        el.weeklyChartLegend.innerHTML = (legendSubjects.length ? legendSubjects : state.subjects).map((s) => `
-          <span class="legend-item">
-            <span class="subject-dot" style="background:${s.color};"></span>
-            <span>${escapeHtml(s.name)}</span>
-          </span>
-        `).join('');
-
-        // Recent Sessions List
-        if (!state.sessions.length) {
-          el.sessionLogList.innerHTML = '<div class="kpi-sub">No sessions logged yet. Complete a focus block to see your history.</div>';
         } else {
-          el.sessionLogList.innerHTML = state.sessions.slice(0, 40).map((s) => {
+          el.sessionLogList.innerHTML = state.sessions.map((s) => {
             const dt = new Date(s.startedAt);
             const dateStr = dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
             const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -3761,7 +4437,8 @@ self.addEventListener('fetch', (event) => {
         });
 
         const csvContent = [headers.join(','), ...rows].join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        // Include UTF-8 BOM so Excel and spreadsheet apps render Unicode cleanly
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -3782,61 +4459,282 @@ self.addEventListener('fetch', (event) => {
         el.timerView.classList.toggle('hidden', tab !== 'timer');
         el.planView.classList.toggle('hidden', tab !== 'plan');
         el.insightsView.classList.toggle('hidden', tab !== 'insights');
+
         el.tabTimerBtn.classList.toggle('active', tab === 'timer');
         el.tabPlanBtn.classList.toggle('active', tab === 'plan');
         el.tabInsightsBtn.classList.toggle('active', tab === 'insights');
+
+        el.tabTimerBtn.setAttribute('aria-current', tab === 'timer' ? 'page' : 'false');
+        el.tabPlanBtn.setAttribute('aria-current', tab === 'plan' ? 'page' : 'false');
+        el.tabInsightsBtn.setAttribute('aria-current', tab === 'insights' ? 'page' : 'false');
+
         if (tab === 'plan') renderPlanView();
         if (tab === 'insights') renderInsights();
       }
 
+      function openSettingsSheet() {
+        renderAmbientSwatches();
+        syncSettingsSheetUI();
+        updateOfflineIndicators();
+        el.settingsSheet.classList.remove('hidden');
+        setTimeout(() => el.closeSettingsBtn.focus(), 40);
+      }
+
+      function closeSettingsSheet() {
+        el.settingsSheet.classList.add('hidden');
+        el.openSettingsBtn.focus();
+      }
+
       function bindEvents() {
-        // Tabs
+        // Bottom Nav Tabs
         el.tabTimerBtn.addEventListener('click', () => switchTab('timer'));
         el.tabPlanBtn.addEventListener('click', () => switchTab('plan'));
         el.tabInsightsBtn.addEventListener('click', () => switchTab('insights'));
+        el.emptyStartStudyingBtn.addEventListener('click', () => switchTab('timer'));
 
-        // Ambient Lighting Modal
-        el.ambientBtn.addEventListener('click', () => {
-          renderAmbientSwatches();
-          el.ambientModal.classList.remove('hidden');
+        // Settings Sheet
+        el.openSettingsBtn.addEventListener('click', openSettingsSheet);
+        el.closeSettingsBtn.addEventListener('click', closeSettingsSheet);
+        el.settingsSheet.addEventListener('click', (e) => {
+          if (e.target === el.settingsSheet) closeSettingsSheet();
         });
-        el.closeAmbientBtn.addEventListener('click', () => el.ambientModal.classList.add('hidden'));
-        el.ambientModal.addEventListener('click', (e) => {
-          if (e.target === el.ambientModal) el.ambientModal.classList.add('hidden');
+
+        // Theme segmented buttons inside Settings
+        el.themeLightBtn.addEventListener('click', () => {
+          state.prefs.theme = 'light';
+          saveKey(KEYS.PREFS, state.prefs);
+          applyTheme();
         });
+        el.themeDarkBtn.addEventListener('click', () => {
+          state.prefs.theme = 'dark';
+          saveKey(KEYS.PREFS, state.prefs);
+          applyTheme();
+        });
+
+        // Ambient intensity slider inside Settings
         el.ambientIntensityRange.addEventListener('input', (e) => {
           state.prefs.ambientIntensity = Number(e.target.value);
           saveKey(KEYS.PREFS, state.prefs);
           applyAmbientLighting();
         });
 
-        // Theme toggle
-        el.themeToggleBtn.addEventListener('click', () => {
-          state.prefs.theme = state.prefs.theme === 'dark' ? 'light' : 'dark';
+        // Sound, Alerts, Screen-Awake & Keep-Alive inside Settings
+        el.soundToggleInput.addEventListener('change', (e) => {
+          state.prefs.soundEnabled = e.target.checked;
           saveKey(KEYS.PREFS, state.prefs);
-          applyTheme();
         });
 
-        // Modes
-        el.modePills.forEach((btn) => {
-          btn.addEventListener('click', () => setMode(btn.dataset.mode));
+        el.notifyToggleInput.addEventListener('change', async (e) => {
+          if (e.target.checked) {
+            if (!('Notification' in window)) {
+              e.target.checked = false;
+              showToast('Browser notifications not supported on this device');
+              return;
+            }
+            if (Notification.permission === 'default') {
+              try {
+                const perm = await Notification.requestPermission();
+                if (perm !== 'granted') {
+                  e.target.checked = false;
+                  showToast('Notification permission not granted');
+                  return;
+                }
+              } catch (err) {
+                e.target.checked = false;
+                return;
+              }
+            } else if (Notification.permission === 'denied') {
+              e.target.checked = false;
+              showToast('Notifications blocked in browser settings');
+              return;
+            }
+            state.prefs.notifyEnabled = true;
+            showToast('Background alerts enabled');
+          } else {
+            state.prefs.notifyEnabled = false;
+          }
+          saveKey(KEYS.PREFS, state.prefs);
         });
 
-        // Custom durations
-        const handleCustomChange = () => {
-          state.prefs.customFocusMin = Math.max(1, Math.min(180, parseInt(el.customFocusInput.value, 10) || 45));
-          state.prefs.customBreakMin = Math.max(1, Math.min(60, parseInt(el.customBreakInput.value, 10) || 10));
+        el.wakeLockToggleInput.addEventListener('change', (e) => {
+          state.prefs.wakeLockEnabled = e.target.checked;
           saveKey(KEYS.PREFS, state.prefs);
-          if (state.timer.mode === 'custom' && !state.timer.isRunning && state.timer.accumulatedMs === 0) {
+          syncWakeLock();
+        });
+
+        el.keepAliveToggleInput.addEventListener('change', (e) => {
+          state.prefs.keepAliveEnabled = e.target.checked;
+          saveKey(KEYS.PREFS, state.prefs);
+          syncKeepAliveEngine();
+          syncSettingsSheetUI();
+          showToast(state.prefs.keepAliveEnabled ? 'Lock-screen keep-alive enabled' : 'Lock-screen keep-alive off');
+        });
+
+        // Reusable confirmation dialog buttons
+        el.confirmCancelBtn.addEventListener('click', () => settleConfirm(false));
+        el.confirmOkBtn.addEventListener('click', () => settleConfirm(true));
+        el.confirmModal.addEventListener('click', (e) => {
+          if (e.target === el.confirmModal) settleConfirm(false);
+        });
+
+        // Compact Subject & Mode Selectors
+        el.subjectSelect.addEventListener('change', (e) => {
+          if (state.timer.phase === 'focus' && (state.timer.isRunning || getElapsedMs() > 0)) {
+            el.subjectSelect.value = state.timer.subject;
+            showToast('Finish or reset the current session to change subject');
+            return;
+          }
+          if (e.target.value === '__add_new__') {
+            el.subjectSelect.value = state.timer.subject;
+            el.addSubjectForm.classList.remove('hidden');
+            el.newSubjectInput.value = '';
+            el.newSubjectInput.focus();
+            return;
+          }
+          state.timer.subject = e.target.value;
+          persistActiveTimer();
+          applySubjectColor();
+          renderTimerUI();
+        });
+
+        el.addSubjectForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = el.newSubjectInput.value.trim();
+          if (!name) return;
+          const existing = state.subjects.find((s) => s.name.toLowerCase() === name.toLowerCase());
+          if (existing) {
+            state.timer.subject = existing.name;
+          } else {
+            const color = SUBJECT_PALETTE[state.subjects.length % SUBJECT_PALETTE.length];
+            state.subjects.push({ name, color });
+            state.dailyPlans[name] = 1;
+            state.timer.subject = name;
+            saveKey(KEYS.SUBJECTS, state.subjects);
+            saveKey(KEYS.PLANS, state.dailyPlans);
+            showToast(`Added "${name}"`);
+          }
+          persistActiveTimer();
+          el.addSubjectForm.classList.add('hidden');
+          el.newSubjectInput.value = '';
+          renderSubjects();
+          renderSubjectSelects();
+          renderTimerUI();
+        });
+        el.cancelNewSubjectBtn.addEventListener('click', () => {
+          el.addSubjectForm.classList.add('hidden');
+          el.newSubjectInput.value = '';
+        });
+
+        el.modeSelect.addEventListener('change', async (e) => {
+          const nextMode = e.target.value;
+          if (nextMode === state.timer.mode) return;
+          if (state.timer.isRunning || getElapsedMs() > 0) {
+            const ok = await requestConfirm({
+              title: 'Switch timer mode?',
+              message: 'Switching modes will reset your current session progress.',
+              confirmText: 'Switch Mode',
+              danger: true
+            });
+            if (!ok) {
+              el.modeSelect.value = state.timer.mode;
+              return;
+            }
+          }
+          setMode(nextMode);
+        });
+
+        // Custom durations (confirm before applying to a paused timer)
+        const handleCustomChange = async () => {
+          const nextFocus = Math.max(1, Math.min(180, parseInt(el.customFocusInput.value, 10) || 45));
+          const nextBreak = Math.max(1, Math.min(60, parseInt(el.customBreakInput.value, 10) || 10));
+          if (nextFocus === state.prefs.customFocusMin && nextBreak === state.prefs.customBreakMin) {
+            el.customFocusInput.value = state.prefs.customFocusMin;
+            el.customBreakInput.value = state.prefs.customBreakMin;
+            return;
+          }
+
+          if (state.timer.mode === 'custom' && !state.timer.isRunning && state.timer.accumulatedMs > 0) {
+            const ok = await requestConfirm({
+              title: 'Apply custom durations?',
+              message: 'Your timer is paused. Applying the new durations will reset this paused session.',
+              confirmText: 'Apply & Reset',
+              danger: true
+            });
+            if (!ok) {
+              el.customFocusInput.value = state.prefs.customFocusMin;
+              el.customBreakInput.value = state.prefs.customBreakMin;
+              return;
+            }
+            state.prefs.customFocusMin = nextFocus;
+            state.prefs.customBreakMin = nextBreak;
+            saveKey(KEYS.PREFS, state.prefs);
+            state.timer.accumulatedMs = 0;
+            state.timer.startTimestamp = null;
+            state.timer.distractions = 0;
+            state.timer.sessionStartedAt = null;
             state.timer.targetMs = state.timer.phase === 'focus'
-              ? state.prefs.customFocusMin * 60 * 1000
-              : state.prefs.customBreakMin * 60 * 1000;
+              ? nextFocus * 60 * 1000
+              : nextBreak * 60 * 1000;
             persistActiveTimer();
             renderTimerUI();
+            showToast('Custom durations applied');
+            return;
+          }
+
+          state.prefs.customFocusMin = nextFocus;
+          state.prefs.customBreakMin = nextBreak;
+          saveKey(KEYS.PREFS, state.prefs);
+
+          if (state.timer.mode === 'custom' && !state.timer.isRunning && state.timer.accumulatedMs === 0) {
+            state.timer.targetMs = state.timer.phase === 'focus'
+              ? nextFocus * 60 * 1000
+              : nextBreak * 60 * 1000;
+            persistActiveTimer();
+            renderTimerUI();
+          } else if (state.timer.mode === 'custom' && state.timer.isRunning) {
+            showToast('Custom durations saved for next session');
           }
         };
         el.customFocusInput.addEventListener('change', handleCustomChange);
         el.customBreakInput.addEventListener('change', handleCustomChange);
+
+        // Optional "Add task" link & inline editor
+        const openTaskEditor = () => {
+          renderTaskUI(true);
+          el.taskNameInput.value = state.timer.taskName || '';
+          el.taskNameInput.focus();
+        };
+        const closeTaskEditor = () => {
+          state.timer.taskName = el.taskNameInput.value.trim();
+          persistActiveTimer();
+          renderTaskUI(false);
+          renderTimerUI();
+        };
+
+        el.addTaskBtn.addEventListener('click', openTaskEditor);
+        el.taskChipText.addEventListener('click', openTaskEditor);
+        el.taskChipText.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openTaskEditor();
+          }
+        });
+        el.doneTaskBtn.addEventListener('click', closeTaskEditor);
+        el.taskNameInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            closeTaskEditor();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            renderTaskUI(false);
+          }
+        });
+        el.clearTaskBtn.addEventListener('click', () => {
+          state.timer.taskName = '';
+          persistActiveTimer();
+          renderTaskUI(false);
+          renderTimerUI();
+        });
 
         // Long break banner actions
         el.longBreakBanner.querySelectorAll('[data-longbreak]').forEach((btn) => {
@@ -3849,18 +4747,19 @@ self.addEventListener('fetch', (event) => {
           renderTimerUI();
         });
 
-        // Task name
-        el.taskNameInput.addEventListener('input', (e) => {
-          state.timer.taskName = e.target.value;
-          persistActiveTimer();
-          el.fsTaskLabel.textContent = state.timer.taskName;
-        });
-
         // Timer Controls
         const toggleRun = () => (state.timer.isRunning ? pauseTimer() : startTimer());
         el.startPauseBtn.addEventListener('click', toggleRun);
         el.fsStartPauseBtn.addEventListener('click', toggleRun);
-        el.resetBtn.addEventListener('click', resetTimer);
+        el.resetBtn.addEventListener('click', async () => {
+          const ok = await requestConfirm({
+            title: 'Reset timer?',
+            message: 'This will clear the elapsed time and interruption count for the current session.',
+            confirmText: 'Reset',
+            danger: true
+          });
+          if (ok) resetTimer();
+        });
         el.finishLogBtn.addEventListener('click', finishAndLogManual);
         el.skipPhaseBtn.addEventListener('click', skipBreak);
 
@@ -3874,53 +4773,6 @@ self.addEventListener('fetch', (event) => {
         el.distractedBtn.addEventListener('click', logDistraction);
         el.fsDistractedBtn.addEventListener('click', logDistraction);
 
-        // Sound toggle
-        el.soundToggleBtn.addEventListener('click', () => {
-          state.prefs.soundEnabled = !state.prefs.soundEnabled;
-          saveKey(KEYS.PREFS, state.prefs);
-          renderTimerUI();
-        });
-
-        // Lock-Screen Keep-Alive toggle
-        el.keepAliveBtn.addEventListener('click', () => {
-          state.prefs.keepAliveEnabled = !state.prefs.keepAliveEnabled;
-          saveKey(KEYS.PREFS, state.prefs);
-          syncKeepAliveEngine();
-          renderTimerUI();
-          showToast(state.prefs.keepAliveEnabled ? 'Lock-screen keep-alive enabled' : 'Lock-screen keep-alive off');
-        });
-
-        // Background Session-End Notification toggle
-        el.notifyToggleBtn.addEventListener('click', async () => {
-          if (!('Notification' in window)) {
-            showToast('Browser notifications not supported on this device');
-            return;
-          }
-          if (!state.prefs.notifyEnabled) {
-            if (Notification.permission === 'default') {
-              try {
-                const perm = await Notification.requestPermission();
-                if (perm !== 'granted') {
-                  showToast('Notification permission not granted');
-                  return;
-                }
-              } catch (err) {
-                return;
-              }
-            } else if (Notification.permission === 'denied') {
-              showToast('Notifications blocked in browser settings');
-              return;
-            }
-            state.prefs.notifyEnabled = true;
-            showToast('Background session alerts enabled');
-          } else {
-            state.prefs.notifyEnabled = false;
-            showToast('Background session alerts off');
-          }
-          saveKey(KEYS.PREFS, state.prefs);
-          renderTimerUI();
-        });
-
         // Revision Banner & Due Modal
         el.openRevisionModalBtn.addEventListener('click', () => {
           renderRevisionDueModal();
@@ -3929,21 +4781,26 @@ self.addEventListener('fetch', (event) => {
         el.goToPlanBtn.addEventListener('click', () => switchTab('plan'));
         el.closeRevDueBtn.addEventListener('click', () => el.revisionDueModal.classList.add('hidden'));
 
-        // Offline Setup Modal
-        el.offlineSetupBtn.addEventListener('click', () => {
+        window.addEventListener('online', () => {
           updateOfflineIndicators();
-          el.offlineModal.classList.remove('hidden');
+          if (state.swRegistration) state.swRegistration.update().catch(() => {});
         });
-        el.closeOfflineModalBtn.addEventListener('click', () => el.offlineModal.classList.add('hidden'));
-        el.offlineModal.addEventListener('click', (e) => {
-          if (e.target === el.offlineModal) el.offlineModal.classList.add('hidden');
-        });
-        el.copySwBtn.addEventListener('click', () => copyTextReliable(SW_TEMPLATE, 'sw.js'));
-        el.copyManifestBtn.addEventListener('click', () => copyTextReliable(MANIFEST_TEMPLATE, 'manifest.json'));
-        window.addEventListener('online', updateOfflineIndicators);
         window.addEventListener('offline', updateOfflineIndicators);
 
-        // Plan Forms: Add Exam & Add Revision Topic
+        // Collapsible Plan Forms (Hidden Behind Buttons)
+        el.toggleExamFormBtn.addEventListener('click', () => {
+          const isOpen = !el.addExamForm.classList.contains('hidden');
+          setExamFormOpen(!isOpen);
+        });
+        el.cancelExamFormBtn.addEventListener('click', () => setExamFormOpen(false));
+
+        el.toggleRevFormBtn.addEventListener('click', () => {
+          const isOpen = !el.addRevisionForm.classList.contains('hidden');
+          setRevFormOpen(!isOpen);
+        });
+        el.cancelRevFormBtn.addEventListener('click', () => setRevFormOpen(false));
+
+        // Plan Forms Submit
         el.addExamForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const name = el.examNameInput.value.trim();
@@ -3962,6 +4819,7 @@ self.addEventListener('fetch', (event) => {
           });
           saveKey(KEYS.EXAMS, state.exams);
           el.examNameInput.value = '';
+          setExamFormOpen(false);
           renderPlanView();
           showToast(`Exam "${name}" added`);
         });
@@ -3972,8 +4830,13 @@ self.addEventListener('fetch', (event) => {
           const subject = el.revSubjectSelect.value;
           if (!topic) return;
 
-          addRevisionItem(subject, topic, getDateKey(new Date()));
+          const result = addRevisionItem(subject, topic, getDateKey(new Date()));
+          if (result.duplicate) {
+            showToast('This topic is already scheduled for revision');
+            return;
+          }
           el.revTopicInput.value = '';
+          setRevFormOpen(false);
           updateDueRevisionBadges();
           renderPlanView();
           showToast('Spaced revision scheduled (+1, +3, +7, +14d)');
@@ -3991,46 +4854,71 @@ self.addEventListener('fetch', (event) => {
 
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape') {
-            if (state.oledLock) setOledLockMode(false);
+            if (!el.confirmModal.classList.contains('hidden')) settleConfirm(false);
+            else if (!el.settingsSheet.classList.contains('hidden')) closeSettingsSheet();
+            else if (!el.revisionDueModal.classList.contains('hidden')) el.revisionDueModal.classList.add('hidden');
+            else if (state.oledLock) setOledLockMode(false);
             else if (state.fullscreen) exitFullscreen();
           }
         });
 
-        // Reflection modal
+        // Reflection modal (persist draft note/rating/toggle until saved or discarded)
         el.ratingButtons.querySelectorAll('.rating-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.selectedRating = Number(btn.dataset.rating);
             el.ratingButtons.querySelectorAll('.rating-btn').forEach((b) => {
               b.classList.toggle('selected', b === btn);
             });
+            if (state.pendingSession) {
+              state.pendingSession.draftRating = state.selectedRating;
+              persistPendingSession();
+            }
           });
         });
+        el.reflectionInput.addEventListener('input', () => {
+          if (state.pendingSession) {
+            state.pendingSession.draftNote = el.reflectionInput.value;
+            persistPendingSession();
+          }
+        });
+        el.scheduleRevisionCheck.addEventListener('change', () => {
+          if (state.pendingSession) {
+            state.pendingSession.draftScheduleRev = el.scheduleRevisionCheck.checked;
+            persistPendingSession();
+          }
+        });
         el.saveReflectionBtn.addEventListener('click', saveReflectionSession);
-        el.discardSessionBtn.addEventListener('click', closeReflectionModal);
+        el.discardSessionBtn.addEventListener('click', async () => {
+          const ok = await requestConfirm({
+            title: 'Discard session?',
+            message: 'This unlogged study session will be permanently discarded.',
+            confirmText: 'Discard',
+            danger: true
+          });
+          if (ok) {
+            closeReflectionModal();
+            showToast('Session discarded');
+          }
+        });
 
         // Insights actions
         el.exportCsvBtn.addEventListener('click', exportCsv);
-        el.clearDataBtn.addEventListener('click', () => {
-          if (!state.clearConfirmPending) {
-            state.clearConfirmPending = true;
-            el.clearDataBtn.textContent = 'Confirm Clear?';
-            el.clearDataBtn.classList.add('btn-danger');
-            clearTimeout(state.clearConfirmTimer);
-            state.clearConfirmTimer = setTimeout(() => {
-              state.clearConfirmPending = false;
-              el.clearDataBtn.textContent = 'Clear All';
-              el.clearDataBtn.classList.remove('btn-danger');
-            }, 3500);
-          } else {
-            clearTimeout(state.clearConfirmTimer);
-            state.clearConfirmPending = false;
-            el.clearDataBtn.textContent = 'Clear All';
-            el.clearDataBtn.classList.remove('btn-danger');
-            state.sessions = [];
-            saveKey(KEYS.SESSIONS, state.sessions);
-            renderInsights();
-            showToast('All session logs cleared');
+        el.clearDataBtn.addEventListener('click', async () => {
+          if (!state.sessions.length) {
+            showToast('No sessions to clear');
+            return;
           }
+          const ok = await requestConfirm({
+            title: 'Delete all sessions?',
+            message: `This will permanently delete all ${state.sessions.length} logged study sessions from this device.`,
+            confirmText: 'Delete All',
+            danger: true
+          });
+          if (!ok) return;
+          state.sessions = [];
+          saveKey(KEYS.SESSIONS, state.sessions);
+          renderInsights();
+          showToast('All session logs deleted');
         });
 
         // Timestamp resync when returning from background or sleep
@@ -4042,6 +4930,9 @@ self.addEventListener('fetch', (event) => {
           }
           if (document.visibilityState === 'visible') {
             syncWakeLock();
+            if (navigator.onLine && state.swRegistration) {
+              state.swRegistration.update().catch(() => {});
+            }
           }
         };
         document.addEventListener('visibilitychange', handleVisibilityResume);
@@ -4050,22 +4941,31 @@ self.addEventListener('fetch', (event) => {
       }
 
       function init() {
-        initOfflineManifest();
+        buildWatchDialTicks(el.watchDialSvg);
+        buildWatchDialTicks(el.fsWatchDialSvg);
+        initAppleTouchIcon();
         initServiceWorker();
         loadAllState();
         applyTheme();
         renderSubjects();
         renderSubjectSelects();
+        renderTaskUI(false);
         renderTimerUI();
         updateDueRevisionBadges();
         updateOfflineIndicators();
+        syncWakeLock();
         bindEvents();
 
-        // Automatically show Spaced Revision reminders when the app opens if items are due today
-        const dueToday = getDueRevisionCheckpoints(getDateKey(new Date()));
-        if (dueToday.length > 0) {
-          renderRevisionDueModal();
-          el.revisionDueModal.classList.remove('hidden');
+        // Restore any unlogged session saved in localStorage before showing other popups
+        if (state.pendingSession) {
+          openReflectionModal(state.pendingSession, true);
+        } else {
+          // Automatically show Spaced Revision reminders when the app opens if items are due today
+          const dueToday = getDueRevisionCheckpoints(getDateKey(new Date()));
+          if (dueToday.length > 0) {
+            renderRevisionDueModal();
+            el.revisionDueModal.classList.remove('hidden');
+          }
         }
 
         // Resume active timer if it was running before reload
@@ -4084,5 +4984,3 @@ self.addEventListener('fetch', (event) => {
   </script>
 </body>
 </html>
-
-
